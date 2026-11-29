@@ -6,7 +6,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import storage.Budget;
-import storage.BudgetTranscation;
+import storage.BudgetTransaction;
 import dataaudit.DataAudit.AuditFinding;
 import dataaudit.DataAudit.FindingType;
 
@@ -615,7 +615,7 @@ public final class Reports {
 		long[] incomeCategoryTotals = new long[incomeCategories.length];
 		long[] expensesCategoryTotals = new long[expensesCategories.length];
 		
-		List<BudgetTranscation> transactions = budget.transactions();
+		List<BudgetTransaction> transactions = budget.transactions();
 		int n = transactions.size();
 		int month;
 		
@@ -624,7 +624,7 @@ public final class Reports {
 			// For every line on the original CSV (transaction), we store its month by
 			// storing the transaction's month as a number then subtracting 1 so it matches
 			// each month's index in the 12 monthly totals arrays.
-			BudgetTranscation t = transactions.get(i);
+			BudgetTransaction t = transactions.get(i);
 			month = (t.date().getMonthValue()) - 1;
 			
 			// Calculations for monthly income totals. ---
