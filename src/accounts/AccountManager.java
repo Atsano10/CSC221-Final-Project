@@ -90,7 +90,7 @@ public final class AccountManager {
 
 		// Hashes the necessary text
 		String hashedPassword = hashPlaintext(valPassword);
-		String hashedAnswer = hashPlaintext(valAnswer);
+		String hashedAnswer = hashPlaintext(valAnswer.toLowerCase());
 
 		// Creates user in persistent record, or fails and stops this operation.
 		if (!AccountStorage.saveUser(valUsername, hashedPassword, valQuestion, hashedAnswer))
@@ -129,6 +129,7 @@ public final class AccountManager {
 			if (param == null)
 				return false;
 		}
+		valAnswer = valAnswer.toLowerCase();
 
 		if (! (verifyIdentity(valUsername, valPassword, AuthType.PASSWORD)
 				&& 	verifyIdentity(valUsername, valAnswer, AuthType.SECURITY_ANSWER)))
@@ -212,6 +213,7 @@ public final class AccountManager {
 		if (validatedUser == null || validatedAnswer == null || validatedPass == null) {
 			return false;
 		}
+		validatedAnswer = validatedAnswer.toLowerCase();
 
 		if (!AccountValidator.validatePassword(validatedPass)) {
 			return false;
@@ -251,6 +253,7 @@ public final class AccountManager {
 		if (validatedPass == null || validatedAnswer == null) {
 			return false;
 		}
+		validatedAnswer = validatedAnswer.toLowerCase();
 
 		if (!AccountValidator.validateSecretAnswer(validatedAnswer)) {
 			return false;
