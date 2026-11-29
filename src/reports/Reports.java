@@ -21,37 +21,41 @@ import dataaudit.DataAudit.FindingType;
 
 public final class Reports {
 	
-	/**
-	 * Private constructor so Reports class cannot be instantiated.
-	 */
-	
-	private Reports() {}
 	
 	/**
-	 * Generates a formatted annual summary analysis report. The report will have
-	 * monthly income and expense totals, category totals, and overall budget
-	 * performance (surplus or deficit).
+	 * Generates a formatted annual summary analysis report for the console.
+	 * The report will have monthly income and expense totals, category totals,
+	 * and overall budget performance (surplus or deficit).
 	 *
 	 * @param budget The annual budget being analyzed.
 	 * @return A formatted annual summary report.
 	 * @author Rehmil
 	 * @author Lhamu
+	 * 
+	 * @bug If an amount was over the maximum int value, the report produced a negative
+	 * 		income total and an incorrect deficit in the report (PFM-124).
 	 */
 	public static String formatSummaryAnalysis(Budget budget) {
+
+		// --- CALCULATIONS FOR REPORT ---
 		
-		// --- CALCULATIONS ---
 		String[] months = {
 			"January", "February", "March", "April", "May", "June",
 			"July", "August", "September", "October", "November", "December"
 		};
+
+		// This is how we store monthly expenses and income. Value at
+		// monthlyExpenses[0] is January's monthly expenses. The same
+		// goes for monthlyIncome.
+		long[] monthlyExpenses = new long[12];
+		long[] monthlyIncome = new long[12];
+        long[] monthlyNet = new long[12];
+
+		long totalExpenses = 0;
+		long totalIncome = 0;
 		
-		int[] monthlyExpenses = new int[12];
-		int[] monthlyIncome = new int[12];
-		
-		int totalExpenses = 0;
-		int totalIncome = 0;
-		
-		
+		// We track the expenses and income in terms of categories the same way
+		// as we do by months.
 		String[] expensesCategories = {
 			"Home", "Utilities", "Food", "Appearance", "Work", "Education",
 			"Transportation", "Entertainment", "Professional Services", "Other"
@@ -61,25 +65,30 @@ public final class Reports {
 			"Compensation", "Allowance", "Investments", "Other"
 		};
 		
-		int[] incomeCategoryTotals = new int[incomeCategories.length];
-		int[] expensesCategoryTotals = new int[expensesCategories.length];
-		
+		long[] incomeCategoryTotals = new long[incomeCategories.length];
+		long[] expensesCategoryTotals = new long[expensesCategories.length];
 		
 		List<BudgetTransaction> transactions = budget.transactions();
 		int n = transactions.size();
 		int month;
-
 		
 		for (int i = 0; i < n; ++i) {
-			
+
+			// For every line on the original CSV (transaction), we store its month by
+			// storing the transaction's month as a number then subtracting 1 so it matches
+			// each month's index in the months array.
 			BudgetTransaction t = transactions.get(i);
 			month = (t.date().getMonthValue()) - 1;
 			
 			// Calculations for monthly income totals. ---
+			// Every time the transaction has a + amount, we add the value to
+			// the corresponding month.
 			if (t.amount() > 0) {
 				monthlyIncome[month] += t.amount();
 
 				// Calculations for income category totals. ---
+				// Go through the incomeCategories array to see which index place this
+				// amount will be in. Once we find it and store it, we leave the loop.
 				for (int j = 0; j < incomeCategories.length; ++j) {
 					if (t.category().equals(incomeCategories[j])) {
 						incomeCategoryTotals[j] += t.amount();
@@ -89,10 +98,12 @@ public final class Reports {
 			}
 			
 			// Calculations for monthly income totals. ---
+			// Repeat for expenses.
 			else if (t.amount() < 0) {
 				monthlyExpenses[month] += t.amount();
 				
 				// Calculations for expenses category totals. ---
+				// Repeat for expenses.
 				for (int j = 0; j < expensesCategories.length; ++j) {
 					if (t.category().equals(expensesCategories[j])) {
 						expensesCategoryTotals[j] += t.amount();
@@ -102,118 +113,147 @@ public final class Reports {
 			}
 		}
 		
+		// Calculations for monthly net. ---
+		for (int i = 0; i < 12; ++i) {
+            monthlyNet[i] = monthlyIncome[i] + monthlyExpenses[i];
+		}
 		
-		// Calculations for monthly totals. ---
+		
+		// Calculations for the year's income and expenses totals. ---
 		for (int i = 0; i < 12; ++i) {
 			totalExpenses += monthlyExpenses[i];
 			totalIncome += monthlyIncome[i];
 		}
 		
-		// --- FORMATTING ---
-		StringBuilder report = new StringBuilder();
-		String newLine = System.lineSeparator();
 		
-		report.append("======== ANNUAL SUMMARY ANALYSIS REPORT ========")
-			  .append(newLine)
+		// --- FORMATTING OF REPORT ---
+				
+		// Keeps the columns with money consistent. Allowing for
+		// our report to handle amounts like $2,000,000,000,000.
+		int MONEY_COLUMN_WIDTH = 20;
+
+		String monthlyRowFormat =
+			    "| %-13s | %" + MONEY_COLUMN_WIDTH + "s | %" +
+			    MONEY_COLUMN_WIDTH + "s | %" +
+			    MONEY_COLUMN_WIDTH + "s |%n";
+		
+		StringBuilder report = new StringBuilder();
+        String newLine = System.lineSeparator();
+
+        String headerLine = "======================================================================================";
+        String smallLine = "----------------------------------------";
+        String largeLine = "--------------------------------------------------------------------------------------";
+
+        long balance = totalIncome + totalExpenses;
+
+        String status;
+        if (balance > 0) {
+            status = "SURPLUS";
+        } else if (balance < 0) {
+            status = "DEFICIT";
+        } else {
+            status = "BALANCED";
+        }
+
+        // Report header ---
+		report.append(headerLine).append(newLine);
+		report.append("                                        P F M").append(newLine);
+		report.append("                               PERSONAL FINANCE MANAGER")
 			  .append(newLine);
 		
-		report.append("Year: ").append(budget.year())
-			  .append(newLine).append(newLine).append(newLine);
+		report.append("                               ANNUAL STATEMENT // " + budget.year())
+			  .append(newLine);
 		
-		// Formatting monthly totals. ---
-		report.append("MONTHLY TOTALS --------------").append(newLine).append(newLine);
-		
-		for (int i = 0; i < 12; ++i) {
-			report.append(months[i]).append(newLine);
-			
-			// Format monthly income. ---
-			report.append("Income: $").append(monthlyIncome[i]).append(newLine);
-			
-			// Format monthly expenses. ---
-			report.append("Expenses: $").append(Math.abs(monthlyExpenses[i])).append(newLine);
-			
-			// Format net monthly income. --- 
-			int net = monthlyIncome[i] + monthlyExpenses[i];
-			report.append("Net: ");
-			if (net < 0) {
-				report.append("-$").append(Math.abs(net)).append(newLine);
-			}
-			else {
-				report.append("$").append(net).append(newLine);
-			}
-			
-			report.append(newLine);
-		}
-		
-		report.append(newLine);
-		
-		// Format category totals. ---
-	    report.append("CATEGORY TOTALS ----------------");
-	    report.append(newLine).append(newLine);
+        report.append(headerLine).append(newLine).append(newLine);
 
-	    // Format income category totals. ---
-	    report.append("Income by Category:");
-	    report.append(newLine);
+        // Financial summary --
+        report.append("FINANCIAL SUMMARY")
+              .append(newLine).append(newLine);
 
-	    for (int i = 0; i < incomeCategories.length; i++) {
-	        report.append(incomeCategories[i]);
-	        report.append(": $");
-	        report.append(incomeCategoryTotals[i]);
-	        report.append(newLine);
-	    }
+        report.append(String.format("%-25s %14s%n",
+                "Income", String.format("$%,d", totalIncome)));
 
-	    report.append(newLine);
+        report.append(String.format("%-25s %14s%n",
+                "Expenses", String.format("$%,d",
+                        Math.abs(totalExpenses))));
 
-	    // Format expenses category totals. ---
-	    report.append("Expenses by Category:");
-	    report.append(newLine);
+        report.append(smallLine).append(newLine);
 
-	    for (int i = 0; i < expensesCategories.length; i++) {
-	        report.append(expensesCategories[i]);
-	        report.append(": $");
-	        report.append(Math.abs(expensesCategoryTotals[i]));
-	        report.append(newLine);
-	    }
+        report.append(String.format("%-25s %14s%n",
+                "Balance",
+                String.format("%s$%,d",
+                        balance < 0 ? "-" : "",
+                        Math.abs(balance))));
 
-	    report.append(newLine).append(newLine);
+        // Monthly overview --
+        report.append(newLine).append(newLine);
+        report.append("                                << MONTHLY OVERVIEW >>")
+              .append(newLine).append(newLine);
+        report.append(largeLine).append(newLine);
+        report.append(String.format(monthlyRowFormat, "Month", "Income", "Expenses", "Net"));
+        report.append("|---------------|----------------------|----------------------|----------------------|")
+              .append(newLine);
 
-	    // Format overall performance. ---
-	    report.append("OVERALL PERFORMANCE ----------------");
-	    report.append(newLine).append(newLine);
+        for (int i = 0; i < 12; i++) {
 
-	    // Format total income. ---
-	    report.append("Total Income: $");
-	    report.append(totalIncome);
-	    report.append(newLine);
+            report.append(String.format(
+                    monthlyRowFormat,
+                    months[i],
+                    String.format("$%,d", monthlyIncome[i]),
+                    String.format("$%,d",
+                            Math.abs(monthlyExpenses[i])),
+                    String.format("%s$%,d",
+                            monthlyNet[i] < 0 ? "-" : "",
+                            Math.abs(monthlyNet[i]))));
+        }
+        
+        report.append(largeLine);
 
-	    // Format total expenses. ---
-	    report.append("Total Expenses: $");
-	    report.append(Math.abs(totalExpenses));
-	    report.append(newLine);
+        // Category details --
+        report.append(newLine).append(newLine);
+        report.append("CATEGORY DETAILS").append(newLine);
+        report.append(smallLine).append(newLine).append(newLine);
 
-	    // Determine + format if surplus or deficit. ---
-	    int net = totalIncome + totalExpenses;
+        // Income categories --
+        report.append("INCOME").append(newLine);
 
-	    if (net > 0) {
-	        report.append("Surplus: $");
-	        report.append(net);
-	        report.append(newLine);
-	    }
-	    else if (net < 0) {
-	        report.append("Deficit: $");
-	        report.append(Math.abs(net));
-	        report.append(newLine);
-	    }
-	    else {
-	        report.append("Balanced: $0");
-	        report.append(newLine);
-	    }
-		report.append(newLine);
-		report.append("=========================================");
-		
-		return report.toString();
+        for (int i = 0; i < incomeCategories.length; i++) {
+            report.append(String.format("  %-23s %14s%n",
+                    incomeCategories[i],
+                    String.format("$%,d",
+                            incomeCategoryTotals[i])));
+        }
+
+        report.append(newLine);
+
+        // Expense categories --
+        report.append("EXPENSES").append(newLine);
+
+        for (int i = 0; i < expensesCategories.length; i++) {
+            report.append(String.format("  %-23s %14s%n",
+                    expensesCategories[i],
+                    String.format("$%,d",
+                            Math.abs( expensesCategoryTotals[i]))));
+        }
+
+        // Final balance --
+        report.append(newLine);
+        report.append(smallLine).append(newLine);
+
+        report.append(String.format("%-25s %14s%n",
+                "TOTAL BALANCE",
+                String.format("%s$%,d",
+                        balance < 0 ? "-" : "",
+                        Math.abs(balance))));
+
+        report.append(String.format("%-25s %14s%n", "STATUS", status)).append(newLine);
+
+        report.append(headerLine).append(newLine);
+        report.append("                                   END OF STATEMENT")
+              .append(newLine).append(newLine);
+
+        return report.toString();
 	}
-
 
 	
     /**
@@ -229,46 +269,82 @@ public final class Reports {
     // Create a StringBuilder to construct the report
 		StringBuilder report = new StringBuilder();
 		String newline = System.lineSeparator();
-    
-    report.append("============== VALIDATION REPORT ==============")
-			  .append(newline);
-    
-    // Check whether the error list is null or empty
+		String line = "----------------------------------------";
+
+		// Report header 
+		report.append(line).append(newline);
+		report.append("             PFM VALIDATION REPORT").append(newline);
+		report.append("           Personal Finance Manager").append(newline);
+		report.append(line).append(newline).append(newline);
+
+        // Validation status
+		String status;
+		int issueCount = 0;
+		
+		if (validationErrors == null) {
+			status = "UNAVAILABLE";
+		} else if (validationErrors.isEmpty()) {
+			status = "NO ISSUES FOUND";
+		} else {
+			status = "ISSUES DETECTED";
+			issueCount = validationErrors.size();
+		}
+		
+		// Summary section
+		report.append("VALIDATION SUMMARY").append(newline);
+		report.append(line).append(newline);
+		report.append(String.format("%-22s : %s%n",
+									"Status", status));
+		
+		if (validationErrors != null) {
+			report.append(String.format("%-22s : %d%n",
+										"Total Issues", issueCount));
+		}
+		
+		report.append(newline);
+		
+		// Validation details
 		if (validationErrors == null) {
 			report.append("Validation results are unavailable.")
-				  .append(newline);
-		}
+				.append(newline);
 		
-		else if (validationErrors.isEmpty()) {
+		} else if (validationErrors.isEmpty()) {
 			report.append("No validation errors or warnings found.")
-			      .append(newline);
-	
-		} 
+				.append(newline);
 		
-		else {
-			report.append("Total Validation Issues Found: ")
-				  .append(validationErrors.size())
-				  .append(newline);
-     
-      for (int i = 0; i < validationErrors.size(); i++) {
-				report.append(i + 1)
-					  .append(". ")
-					  .append(validationErrors.get(i))
-					  .append(newline);
+		} else {
+			report.append("VALIDATION DETAILS").append(newline);
+			report.append(line).append(newline);
+			
+			for (int i = 0; i < validationErrors.size(); i++) {
+		
+				String issue = validationErrors.get(i);
+				
+				if (issue == null || issue.isBlank()) {
+					issue = "No description provided.";
+				}
+				
+				report.append(String.format("%2d | %s%n", i + 1, issue));
 			}
 		}
-
-		report.append(newline)
-			  .append("==============================================");
+		
+		//Report footer
+		report.append(newline);
+		report.append(line).append(newline);
+		report.append("              END OF REPORT").append(newline);
+		report.append(line);
+		
 		return report.toString();
 	}
 
 
+	
+	/** Lines that frame the report: %85s makes 85 spaces, then each space is replaced. */
+	private static final String AUDIT_BANNER = String.format("%85s", "").replace(' ', '=');
+	private static final String AUDIT_LINE = String.format("%85s", "").replace(' ', '-');
 
-	/**
-	 * Banner line used at the bottom of the data audit report.
-	 */
-	private static final String AUDIT_BANNER = "=================================================";
+	/** Table columns: #, Date, Category, Amount ($), Reason. */
+	private static final String AUDIT_ROW = "%3s  %-10s  %-21s %10s  %s%n";
 
 	/**
 	 * Creates a report that contains the duplicates and
@@ -281,8 +357,9 @@ public final class Reports {
 	public static String formatAuditReport(List<AuditFinding> findings) {
 		StringBuilder sb = new StringBuilder();
 
-		// Header
-		sb.append(String.format("=============== DATA AUDIT REPORT ===============%n"));
+		// Title box. %51s right-aligns the 17-letter title so it ends at column 51,
+		// which centers it in the 85-character report.
+		sb.append(String.format("%s%n%51s%n%s%n", AUDIT_BANNER, "DATA AUDIT REPORT", AUDIT_BANNER));
 
 		// No audit results were passed in.
 		if (findings == null) {
@@ -291,97 +368,109 @@ public final class Reports {
 			return sb.toString();
 		}
 
-		// The audit ran but found nothing.
-		if (findings.isEmpty()) {
-			sb.append(String.format("No duplicates or anomalies were found.%n"));
-			sb.append(AUDIT_BANNER);
-			return sb.toString();
-		}
-
-		// Count the duplicates and anomalies, skipping null findings and null types.
+		// Count each type of finding, skipping null findings and null types.
 		int duplicateCount = 0;
 		int anomalyCount = 0;
 		for (AuditFinding finding : findings) {
 			if (finding == null || finding.type() == null) {
 				continue;
 			}
-			if (finding.type() == FindingType.DUPLICATE) {
-				duplicateCount++;
-			} else if (finding.type() == FindingType.ANOMALY) {
-				anomalyCount++;
+			switch (finding.type()) {
+				case DUPLICATE -> duplicateCount++;
+				case ANOMALY -> anomalyCount++;
 			}
 		}
 
-		// Use singular or plural words so the summary line is grammatically correct.
-		String duplicateWord;
-		if (duplicateCount == 1) {
-			duplicateWord = "duplicate";
-		} else {
-			duplicateWord = "duplicates";
+		// The audit ran but found nothing.
+		if (duplicateCount + anomalyCount == 0) {
+			sb.append(String.format("No duplicates or anomalies were found.%n"));
+			sb.append(AUDIT_BANNER);
+			return sb.toString();
 		}
 
-		String anomalyWord;
-		if (anomalyCount == 1) {
-			anomalyWord = "anomaly";
-		} else {
-			anomalyWord = "anomalies";
-		}
-
-		sb.append(String.format("Total findings: %d (%d %s, %d %s)%n",
-				duplicateCount + anomalyCount, duplicateCount, duplicateWord,
-				anomalyCount, anomalyWord));
+		// The ternary operator picks the singular or plural word.
+		sb.append(String.format("Total findings: %d  (%d %s, %d %s)%n",
+				duplicateCount + anomalyCount,
+				duplicateCount, (duplicateCount == 1) ? "duplicate" : "duplicates",
+				anomalyCount, (anomalyCount == 1) ? "anomaly" : "anomalies"));
 
 		if (duplicateCount > 0) {
-			appendFindingSection(sb, findings, FindingType.DUPLICATE, "DUPLICATES");
+			appendFindingSection(sb, findings, FindingType.DUPLICATE);
 		}
-
 		if (anomalyCount > 0) {
-			appendFindingSection(sb, findings, FindingType.ANOMALY, "ANOMALIES");
+			appendFindingSection(sb, findings, FindingType.ANOMALY);
 		}
 
 		sb.append(AUDIT_BANNER);
 		return sb.toString();
 	}
 
-
-	
 	/**
-	 * Adds a numbered section of audit findings to the report.
+	 * Adds one type of audit finding to the report as a table
+	 * with lined-up columns and right-aligned amounts.
 	 *
 	 * @param sb The StringBuilder used to create the report.
 	 * @param findings The list of audit findings.
 	 * @param type The type of findings to display.
-	 * @param heading The heading of the report section.
 	 * @author Tasfia
 	 */
 	private static void appendFindingSection(StringBuilder sb, List<AuditFinding> findings,
-			FindingType type, String heading) {
+			FindingType type) {
 
-		// Blank line, then the section heading.
-		sb.append(String.format("%n%s%n", heading));
+		// switch expression: no default is needed because both enum values are covered.
+		String heading = switch (type) {
+			case DUPLICATE -> "DUPLICATES";
+			case ANOMALY -> "ANOMALIES";
+		};
 
-		// Numbering starts at 1 because number is increased before each finding is printed.
+		// Heading, then the column titles between two dashed lines.
+		sb.append(String.format("%n%s%n%s%n", heading, AUDIT_LINE));
+		sb.append(String.format(AUDIT_ROW, "#", "Date", "Category", "Amount ($)", "Reason"));
+		sb.append(String.format("%s%n", AUDIT_LINE));
+
 		int number = 0;
 		for (AuditFinding finding : findings) {
 			if (finding == null || finding.type() != type) {
 				continue;
 			}
-
 			number++;
 
-			// Use fallback text so the report never shows the word "null".
-			String entry = finding.entry();
-			if (entry == null) {
-				entry = "(no entry given)";
+			// Fallback text so the report never shows the word "null".
+			String entry = (finding.entry() == null) ? "(no entry given)" : finding.entry();
+			String reason = (finding.reason() == null) ? "(no reason given)" : finding.reason();
+
+			// By default, show the whole entry in the Category column.
+			String date = "-";
+			String category = entry;
+			String amount = "";
+
+			if (entry.matches("BudgetTransaction\\[date=.*, category=.*, amount=.*\\]")) {
+				// A duplicate looks like:
+				// BudgetTransaction[date=2025-03-09, category=Transportation, amount=-127]
+				// Remove "BudgetTransaction[" and "]", split into the three fields,
+				// then keep the part after each "=".
+				String[] fields = entry.replaceAll("BudgetTransaction\\[|\\]", "").split(", ");
+				date = fields[0].split("=")[1];
+				category = fields[1].split("=")[1];
+				amount = fields[2].split("=")[1];
+			} else {
+				// An anomaly only gives the category. Its amount is the 2nd word of
+				// a reason like "Amount 3200 is out of normal range".
+				String[] words = reason.split(" ");
+				if (words.length > 1 && words[0].equals("Amount")) {
+					amount = words[1];
+				}
 			}
 
-			String reason = finding.reason();
-			if (reason == null) {
-				reason = "(no reason given)";
+			// Add commas to the amount (3200 -> 3,200). If it is not a number, show "-".
+			String amountText;
+			try {
+				amountText = String.format("%,d", Integer.parseInt(amount));
+			} catch (NumberFormatException e) {
+				amountText = "-";
 			}
 
-			sb.append(String.format("  %d. %s%n", number, entry));
-			sb.append(String.format("     Reason: %s%n", reason));
+			sb.append(String.format(AUDIT_ROW, number, date, category, amountText, reason));
 		}
 	}
 
@@ -424,7 +513,9 @@ public final class Reports {
 
     /**
      * Creates a message that indicates that the current
-     * reporting operation was cancelled.
+     * reporting operation was cancelled. This method is not
+     * used internally in our module but is meant to be used
+     * by other modules.
      *
      * @param operation Name of the cancelled operation.
      * @return A cancellation message.

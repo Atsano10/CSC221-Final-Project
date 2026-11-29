@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
 import java.util.HashSet;
+import java.util.HashMap;
 import storage.Budget;
 import storage.BudgetTransaction;
 
@@ -58,14 +59,14 @@ public class DataAudit {
                 case "2":
                     System.out.println("\nFinding duplicates...");
                     ArrayList<AuditFinding> duplicates = findDuplicates(budgetFile);
-                    printFindings(duplicates);
+                    printFindings(duplicates, FindingType.DUPLICATE);
 					System.out.println();
                     break;
                 
                 case "3": 
                     System.out.println("\nFinding anomalies...");
                     ArrayList<AuditFinding> anomalies = findAnomalies(budgetFile, excludedCategories);
-                    printFindings(anomalies);
+                    printFindings(anomalies, FindingType.ANOMALY);
 					System.out.println();
                     break; 
                      
@@ -109,43 +110,70 @@ public class DataAudit {
 }
 
     /**
-     * 
-     * Finds outlier data
-     * 
+     * Finds outlier data for each category independently.
+     * Excluded categories are skipped.
+     *
      * @param budgetFile transaction data
+     * @param exclusion categories to leave out of the anomaly check
      * @return list of anomaly entries
-     * 
-     * @author Hamet 
+     *
+     * @author Hamet
+	 * @bug Math.abs overflowed for the minimum int transaction amount (PFM-126)
      */
     public static ArrayList<AuditFinding> findAnomalies(Budget budgetFile, ArrayList<String> exclusion){
-        ArrayList<AuditFinding> anamolies = new ArrayList<>();
-        double median;
-        List<BudgetTransaction> copy = new ArrayList<>(budgetFile.transactions());
-        for (int i = 0; i < copy.size(); i++) {
-            if (exclusion.contains(copy.get(i).category())) {
-                copy.remove(i);
-                i--;
+        ArrayList<AuditFinding> anomalies = new ArrayList<>();
+
+
+        HashMap<String, List<BudgetTransaction>> byCategory = new HashMap<>();
+        for (BudgetTransaction transaction : budgetFile.transactions()) {
+            if (exclusion.contains(transaction.category())) {
                 continue;
             }
+            String category = transaction.category();
+            if (!byCategory.containsKey(category)) {
+                byCategory.put(category, new ArrayList<>());
+            }
+            byCategory.get(category).add(transaction);
         }
-        Collections.sort(copy, (a, b) -> Integer.compare(Math.abs(a.amount()), Math.abs(b.amount())));
-        if (copy.size() % 2 == 0) {
-            median = (Math.abs(copy.get((copy.size() / 2) - 1).amount()) + Math.abs(copy.get(copy.size() / 2).amount())) / 2.0;
-        }
-        else {
-            median = Math.abs(copy.get(copy.size() / 2).amount());
-        }
-        double bound = ANOMALYBOUND * median;
-        for (int i = 0; i < copy.size(); i++) {
-            if (Math.abs(copy.get(i).amount()) > bound) {
-                FindingType type = FindingType.ANOMALY;
-                String reason = String.format("Amount %d is out of normal range", copy.get(i).amount());
-                AuditFinding temp = new AuditFinding(copy.get(i).category(), type, reason );
-                anamolies.add(temp);
+
+        for (String category : byCategory.keySet()) {
+            List<BudgetTransaction> group = byCategory.get(category);
+            double median = medianAmount(group);
+            double bound = ANOMALYBOUND * median;
+
+            for (BudgetTransaction transaction : group) {
+                if (Math.abs((long)transaction.amount()) > bound) {
+                    String reason = String.format("Amount %d is out of normal range for %s (median %.2f, bound %.2f)",
+                            transaction.amount(), category, median, bound);
+                    anomalies.add(new AuditFinding(transaction.toString(), FindingType.ANOMALY, reason));
+                }
             }
         }
-        return anamolies;
+        return anomalies;
     };
+
+    /**
+     * Finds the median of the absolute amounts in a list of transactions.
+     *
+     * @param group transactions from one category
+     * @return median absolute amount
+     *
+     * @author Hamet
+	 * @bug Median overflowed for large transaction amounts (PFM-125)
+     */
+    private static double medianAmount(List<BudgetTransaction> group) {
+        List<Long> amounts = new ArrayList<>();
+        for (BudgetTransaction transaction : group) {
+            amounts.add(Math.abs((long)transaction.amount()));
+        }
+        Collections.sort(amounts);
+
+        int size = amounts.size();
+        if (size % 2 == 0) {
+            return (amounts.get(size / 2 - 1) + amounts.get(size / 2)) / 2.0;
+        }
+        return amounts.get(size / 2);
+    }
    /**Asks the user which categories to exclude from anomaly detection.
      * @return list of excluded categories
      * @author Joseph
@@ -153,34 +181,67 @@ public class DataAudit {
 public static ArrayList<String> chooseExcludedCategories(Scanner scanner) 
 {
 	ArrayList<String> excluded = new ArrayList<>();
-    System.out.println("Enter categories you want to exclude:");
-    System.out.println("Type DONE when you are finished.");
+	String[] categories = {"Compensation", "Allowance", "Investments", "Other", "Home", "Utilities", "Food", "Appearance", "Work", "Education", "Transportation", "Entertainment", "Professional Services"};
+
     while (true) 
 	{
-        System.out.print("Category: ");
-        String category = scanner.nextLine().trim();
-        if (category.equalsIgnoreCase("DONE")) 
+		System.out.println("\nEnter a category you want to exclude:");
+		for(int i=0;i<categories.length;i++)
+		{
+			System.out.println((i+1)+"."+categories[i]);
+		}
+		System.out.println("0. DONE");
+		System.out.println("Enter your choice");
+		String input= scanner.nextLine().trim();
+		
+        if (input.equals("0")) 
 		{
 			break;
         }
-		if (!category.isEmpty()) 
+		try 
 		{
-            excluded.add(category);
+			int choice= Integer.parseInt(input);
+			if(choice<1 || choice>categories.length)
+			{
+				System.out.println("Invalid choice, Please try again");
+				continue;
+			}
+			String category= categories[choice-1];
+			if(!excluded.contains(category))
+			{
+				excluded.add(category);
+				System.out.println(category+" exlcuded ");
+			}
+			else
+			{
+				System.out.println("The category is already excluded");
+			}
         }
+		catch(NumberFormatException e)
+		{
+			System.out.println("Please enter a valid number");
+		}
     }
     return excluded;
 }
     
-    /** This will print all strange transactions found during the audit.
-     * @param records array of flagged transactions
+    /** This will print all strange transactions like duplicates or anamolys found during the audit.
+     * @param records list of flagged transactions
      * @author Joseph
      */
-public static void printFindings(ArrayList<AuditFinding> records)
+public static void printFindings(ArrayList<AuditFinding> records, FindingType type)
 {
 	System.out.println("===== ! Data Audit Results ! =====");
 	if (records == null || records.isEmpty())
 	{
-        System.out.println("There were no strange transactions found.");
+		if(type == FindingType.DUPLICATE)
+		{
+			System.out.println("No duplicate transactions found");
+		}
+		else
+		{
+			System.out.println("No anomaly transactions found");
+		}
         return;
     }
 	int count = 0;
@@ -199,7 +260,15 @@ public static void printFindings(ArrayList<AuditFinding> records)
     }
 	if (count == 0) 
 	{
-        System.out.println("There were no strange transactions found.");
+       if(type == FindingType.DUPLICATE)
+	   {
+		   System.out.println("No duplicate transactions found");
+	   }
+	   else
+	   {
+		   System.out.println("No anomaly transaction found");
+	   }
+		
     }
     System.out.println("Total findings is : " + count);
 }
