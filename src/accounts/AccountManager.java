@@ -121,6 +121,8 @@ public final class AccountManager {
 	 * @param securityAnswer The plaintext security answer to verify.
 	 * @return True if the user account was successfully deleted.
 	 * 
+	 * @bug Delete User action was not consistent (PFM-133)
+	 * 
 	 * @author Vic
 	 */
 	public static boolean deleteUser(String password, String securityAnswer) {
@@ -150,15 +152,22 @@ public final class AccountManager {
 		if (!verifyIdentity(newUsername, newAnswer, AuthType.SECURITY_ANSWER))
 			return false;
 
-		try {
-			if (!BudgetStorage.deleteAllBudgets(newUsername))
-				return false;
-		} catch (IOException e) {
+		AccountStorage.StoredUser user = AccountStorage.getUserInfo(newUsername);
+		if (user == null)
 			return false;
-		}
 
 		if (!AccountStorage.deleteUser(newUsername))
 			return false;
+
+		try {
+			if (!BudgetStorage.deleteAllBudgets(newUsername)){
+				AccountStorage.saveUser(newUsername, user.hashedPassword(), user.question(), user.hashedAnswer());
+				return false;
+			}
+		} catch (IOException e) {
+			AccountStorage.saveUser(newUsername, user.hashedPassword(), user.question(), user.hashedAnswer());
+			return false;
+		}
 
 		signOut();
 		return true;
