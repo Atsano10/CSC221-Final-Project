@@ -66,49 +66,37 @@ public final class AccountManager {
 	 */
 	public static boolean registerUser(String username, String password, String question, String answer) {
 
-		// Validates not null/empty.
-		// Subject to change depending on integration team's decisions.
-		String[] strParams = { username, password, question, answer };
+		// Validation loop from validation team.
+		String valUsername 	= AccountValidator.validateString(username);
+		String valPassword 	= AccountValidator.validateString(password);
+		String valQuestion 	= AccountValidator.validateString(question);
+		String valAnswer 	= AccountValidator.validateString(answer);
 
-		for (int i = 0; i < strParams.length; i++) {
-			String oldArg = strParams[i];
-			String newArg = AccountValidator.validateString(oldArg);
-			if (newArg == null) {
+		String[] strParams = { valUsername, valPassword, valQuestion, valAnswer };
+		for (String param: strParams){
+			if (param == null)
 				return false;
-			}
-			strParams[i] = newArg;
 		}
 
-
-		// Validation loop from validation team.
-		// Subject to change depending on integration team's decisions.
-		String newUsername = strParams[0];
-		String newPassword = strParams[1];
-		String newQuestion = strParams[2];
-		String newAnswer = strParams[3];
-
-		if (!AccountValidator.validateUserName(newUsername))
-			return false;
-		if (!AccountValidator.validatePassword(newPassword))
-			return false;
-		if (!AccountValidator.validateQuestion(newQuestion))
-			return false;
-		if (!AccountValidator.validateSecretAnswer(newAnswer))
+		if (! (	AccountValidator.validateUserName(valUsername) 
+				&& 	AccountValidator.validatePassword(valPassword)
+				&& 	AccountValidator.validateQuestion(valQuestion)
+				&& 	AccountValidator.validateSecretAnswer(valAnswer)))	
 			return false;
 
 		// Verifies that this username does not exist yet.
-		if (verifyUsername(newUsername))
+		if (verifyUsername(valUsername))
 			return false;
 
 		// Hashes the necessary text
-		String hashedPassword = hashPlaintext(newPassword);
-		String hashedAnswer = hashPlaintext(newAnswer);
+		String hashedPassword = hashPlaintext(valPassword);
+		String hashedAnswer = hashPlaintext(valAnswer);
 
 		// Creates user in persistent record, or fails and stops this operation.
-		if (!AccountStorage.saveUser(newUsername, hashedPassword, newQuestion, hashedAnswer))
+		if (!AccountStorage.saveUser(valUsername, hashedPassword, valQuestion, hashedAnswer))
 			return false;
 
-		currentUser = newUsername;
+		currentUser = valUsername;
 
 		return true;
 	}
@@ -130,42 +118,38 @@ public final class AccountManager {
 		// Validates not null/empty.
 		// Subject to change depending on integration team's decisions.
 		String username = getCurrentUser();
-		String[] strParams = { username, password, securityAnswer };
 
-		for (int i = 0; i < strParams.length; i++) {
-			String oldArg = strParams[i];
-			String newArg = AccountValidator.validateString(oldArg);
-			if (newArg == null) {
+		String valUsername 	= AccountValidator.validateString(username);
+		String valPassword 	= AccountValidator.validateString(password);
+		String valAnswer 	= AccountValidator.validateString(securityAnswer);
+
+		String[] strParams = { valUsername, valPassword, valAnswer };
+
+		for (String param: strParams){
+			if (param == null)
 				return false;
-			}
-			strParams[i] = newArg;
 		}
 
-		String newUsername = strParams[0];
-		String newPassword = strParams[1];
-		String newAnswer = strParams[2];
-
-		if (!verifyUsername(newUsername))
-			return false;
-		if (!verifyIdentity(newUsername, newPassword, AuthType.PASSWORD))
-			return false;
-		if (!verifyIdentity(newUsername, newAnswer, AuthType.SECURITY_ANSWER))
+		if (! (verifyIdentity(valUsername, valPassword, AuthType.PASSWORD)
+				&& 	verifyIdentity(valUsername, valAnswer, AuthType.SECURITY_ANSWER)))
 			return false;
 
-		AccountStorage.StoredUser user = AccountStorage.getUserInfo(newUsername);
+		// Completes the consistent operation, 
+		// 	"rolling back" the deleted user info if the budget deletion fails.
+		AccountStorage.StoredUser user = AccountStorage.getUserInfo(valUsername);
 		if (user == null)
 			return false;
 
-		if (!AccountStorage.deleteUser(newUsername))
+		if (!AccountStorage.deleteUser(valUsername))
 			return false;
 
 		try {
-			if (!BudgetStorage.deleteAllBudgets(newUsername)){
-				AccountStorage.saveUser(newUsername, user.hashedPassword(), user.question(), user.hashedAnswer());
+			if (!BudgetStorage.deleteAllBudgets(valUsername)){
+				AccountStorage.saveUser(valUsername, user.hashedPassword(), user.question(), user.hashedAnswer());
 				return false;
 			}
 		} catch (IOException e) {
-			AccountStorage.saveUser(newUsername, user.hashedPassword(), user.question(), user.hashedAnswer());
+			AccountStorage.saveUser(valUsername, user.hashedPassword(), user.question(), user.hashedAnswer());
 			return false;
 		}
 
