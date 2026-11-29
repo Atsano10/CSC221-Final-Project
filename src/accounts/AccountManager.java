@@ -224,9 +224,8 @@ public final class AccountManager {
 		}
 
 		String hashedPass = hashPlaintext(validatedPass);
-		AccountStorage.updatePassword(validatedUser, hashedPass);
-
-		return true;
+		
+		return AccountStorage.updatePassword(validatedUser, hashedPass);
 	}
 
 	/**
@@ -268,9 +267,8 @@ public final class AccountManager {
 		}
 
 		String hashedAnswer = hashPlaintext(validatedAnswer);
-		AccountStorage.updateQuestionAndAnswer(username, newQuestion, hashedAnswer);
 
-		return true;
+		return AccountStorage.updateQuestionAndAnswer(username, newQuestion, hashedAnswer);
 	}
 
 	/**
@@ -293,7 +291,7 @@ public final class AccountManager {
 		 */
 		AccountStorage.StoredUser user = AccountStorage.getUserInfo(username);
 
-		if (user.question() == null) {
+		if (user == null) {
 			return null;
 		}
 
@@ -309,10 +307,6 @@ public final class AccountManager {
 	 */
 	public static String getCurrentUser() {
 		String username = currentUser;
-		// Uses the validation stub to validate the username
-		if (!AccountValidator.validateUserName(username)) {
-			return null;
-		}
 
 		// Checks to make sure a username is in the current system
 		if (!verifyUsername(username)) {
@@ -406,10 +400,16 @@ public final class AccountManager {
 	 * @author Aarush
 	 */
 	static boolean verifyUsername(String username) {
-		if (username == null || username.trim().isEmpty()) {
+		if (username == null) {
 			return false;
 		}
-		return AccountStorage.findUser(username.trim());
+
+		String trimmedUsername = username.trim();
+		if(trimmedUsername.isEmpty()){
+			return false;
+		}
+	
+		return AccountStorage.findUser(trimmedUsername);
 	}
 
 	/**
@@ -445,6 +445,9 @@ public final class AccountManager {
 			storedHash = user.hashedAnswer();
 		}
 
+		if(storedHash == null){
+			return false;
+		}
 		return comparePlaintextToHash(plaintext, storedHash);
 	}
 }
