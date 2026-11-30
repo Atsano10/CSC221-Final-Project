@@ -139,12 +139,21 @@ public final class CsvValidator {
 	 *         category.
 	 *
 	 * @author Julio
+	 * @bug Amounts outside the int range were accepted, causing a
+	 *      NumberFormatException in MenuController.handleReadFile (PFM-107)
 	 */
 	public static boolean validateAmount(String amount, String category) {
 		if (!isWholeNumber(amount)) {
 			return false;
 		}
 		String trimmed = amount.trim();
+
+		// Reject amount outside of int range.
+		try {
+			Integer.parseInt(trimmed);
+		} catch (NumberFormatException e) {
+			return false;
+		}
 
 		// Sign can't be checked for "Other" or unknown categories.
 		if (category == null || category.equals("Other") || !validateCategory(category)) {
@@ -225,7 +234,16 @@ public final class CsvValidator {
 		if (!isWholeNumber(amount)) {
 			problems.add("invalid amount (must be a whole number, no cents)");
 		} else if (!validateAmount(amount, category)) {
-			if (isZero(amount)) {
+			boolean fitsInInt = true;
+			try {
+				Integer.parseInt(amount);
+			} catch (NumberFormatException e) {
+				fitsInInt = false;
+			}
+
+			if (!fitsInInt) {
+				problems.add("invalid amount (must be between -2147483648 and 2147483647)");
+			} else if (isZero(amount)) {
 				problems.add("invalid amount (must not be zero)");
 			} else if (INCOME_CATEGORIES.contains(category) && !EXPENSE_CATEGORIES.contains(category)) {
 				problems.add("invalid amount (income must be positive)");
