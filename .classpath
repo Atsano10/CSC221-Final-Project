@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+	<classpathentry kind="src" path="src/accounts"/>
+	<classpathentry kind="src" path="src/dataaudit"/>
+	<classpathentry kind="src" path="src/integrations"/>
+	<classpathentry kind="src" path="src/reports"/>
+	<classpathentry kind="src" path="src/storage"/>
+	<classpathentry kind="src" path="src/validations"/>
+	<classpathentry kind="output" path="bin"/>
+</classpath>
