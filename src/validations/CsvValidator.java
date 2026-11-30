@@ -141,6 +141,8 @@ public final class CsvValidator {
 	 * @author Julio
 	 * @bug Amounts outside the int range were accepted, causing a
 	 *      NumberFormatException in MenuController.handleReadFile (PFM-107)
+	 * @bug A zero amount was accepted for the Other category, causing an
+	 *      IllegalArgumentException in the BudgetTransaction constructor (PFM-108)
 	 */
 	public static boolean validateAmount(String amount, String category) {
 		if (!isWholeNumber(amount)) {
@@ -155,14 +157,14 @@ public final class CsvValidator {
 			return false;
 		}
 
-		// Sign can't be checked for "Other" or unknown categories.
-		if (category == null || category.equals("Other") || !validateCategory(category)) {
-			return true;
-		}
-
 		// A zero amount is neither income nor an expense.
 		if (isZero(trimmed)) {
 			return false;
+		}
+
+		// Sign can't be checked for "Other" or unknown categories.
+		if (category == null || category.equals("Other") || !validateCategory(category)) {
+			return true;
 		}
 
 		boolean negative = trimmed.startsWith("-");
