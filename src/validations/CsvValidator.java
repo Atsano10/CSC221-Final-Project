@@ -301,11 +301,25 @@ public final class CsvValidator {
 			report.add("Line 1: invalid header (must be exactly Date,Category,Amount)");
 		}
 
-		if (last == 1) {
-			report.add("File has a header but no data rows");
+		// The file name must be YYYY.csv (lowercase only, as BudgetStorage requires).
+		Path nameOnly = path.getFileName();
+
+		String name;
+		if (nameOnly == null) {
+			name = "";
+		} else {
+			name = nameOnly.toString();
 		}
 
+		// True if the name is exactly YYYY.csv.
+		boolean validName = name.matches("\\d{4}\\.csv");
+
+		// A valid file name sets the year every date must match.
+		// Otherwise the first valid date sets it.
 		String fileYear = null;
+		if (validName) {
+			fileYear = name.substring(0, 4);
+		}
 		for (int i = 1; i < last; i++) {
 			int lineNumber = i + 1;
 			String line = lines.get(i);
@@ -325,21 +339,8 @@ public final class CsvValidator {
 			}
 		}
 
-		// The file name must be YYYY.csv and match the year of the dates.
-		Path nameOnly = path.getFileName();
-
-		String name;
-		if (nameOnly == null) {
-			name = "";
-		} else {
-			name = nameOnly.toString();
-		}
-
-		if (!name.matches("\\d{4}\\.[cC][sS][vV]")) {
+		if (!validName) {
 			report.add("File name \"" + name + "\" must be in the form YYYY.csv");
-		} else if (fileYear != null && !name.substring(0, 4).equals(fileYear)) {
-			report.add(
-					"File name year " + name.substring(0, 4) + " does not match the year " + fileYear + " in the file");
 		}
 
 		return report;
