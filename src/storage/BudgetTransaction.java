@@ -10,11 +10,7 @@ import java.util.Set;
  * @param category approved income or expense category
  * @param amount whole-dollar amount; income is positive and expenses are negative
  *
- * @author 
- *	Nishat Salsabeel, Team Lead                        
- *	Ivan Chukharev
- *	Fahim Taleb
- *	Nusru Zaman
+ * @author Nishat Salsabeel                       
  */
 public record BudgetTransaction(LocalDate date, String category, int amount) {
 
@@ -31,6 +27,7 @@ public record BudgetTransaction(LocalDate date, String category, int amount) {
      *
      * "Other" may be either income or expense, so its sign is not restricted
      * by category. All other categories have a required sign.
+     * @author Nishat Salsabeel
      */
     public BudgetTransaction {
         if (date == null) {
