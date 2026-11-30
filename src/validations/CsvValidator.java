@@ -126,17 +126,18 @@ public final class CsvValidator {
 	}
 
 	/**
-	 * Checks that the amount is a whole number whose sign matches the category
-	 * (income positive, expense negative). "Other" is checked for format only.
+	 * Checks that the amount is a non-zero whole number that fits in an int, and
+	 * whose sign matches the category (income positive, expense negative). "Other"
+	 * is checked for format, size and zero only.
 	 * <p>
-	 * If the category is not a recognized category, only the format is checked,
-	 * because the sign cannot be judged. The bad category is reported separately by
-	 * {@link #validateCategory(String)}.
+	 * If the category is not a recognized category, only the format, size and zero
+	 * are checked, because the sign cannot be judged. The bad category is reported
+	 * separately by {@link #validateCategory(String)}.
 	 *
-	 * @param amount   The amount string from the file, for example "-45".
+	 * @param amount   The amount string from the file.
 	 * @param category The category from the same row, used to check the sign.
-	 * @return True if the amount is a whole number and its sign matches the
-	 *         category.
+	 * @return True if the amount is a non-zero whole number within the int range
+	 *         and its sign matches the category.
 	 *
 	 * @author Julio
 	 * @bug Amounts outside the int range were accepted, causing a
@@ -299,6 +300,10 @@ public final class CsvValidator {
 
 		if (!validateHeader(lines.get(0))) {
 			report.add("Line 1: invalid header (must be exactly Date,Category,Amount)");
+		}
+
+		if (last == 1) {
+			report.add("File has a header but no data rows");
 		}
 
 		// The file name must be YYYY.csv (lowercase only, as BudgetStorage requires).
