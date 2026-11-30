@@ -80,7 +80,7 @@ public class MenuController {
 	* 
 	* @param The number of choices the menu will have. This allows this function to be used for menus with varying choice sizes.
 	* @return An int from 1 - [number of menu options] chosen by the user.
-	* @bug The exporting succeeded but reported the wrong layout. (PFM-122).
+	* @bug Entering an out of range number, delted the user's next input. (PFM-122).
 	* @author Bilal Ansar
 	*/
 	static int getMenuSelection(int choices) {
@@ -98,7 +98,7 @@ public class MenuController {
 				continue;
 			} 
 			if (selection > choices || selection < 1) {
-				input.nextLine();
+				System.err.println("Please pick a number from 1 to " + choices + ".");
 				continue;
 			} 
 			return selection;
