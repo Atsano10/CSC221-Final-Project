@@ -156,7 +156,7 @@ class MenuController {
     * Calls this function if the user selects register. This method takes input from the user 
     * for username, password, security question, and answer. Then it passes these as parameters 
     * to the registerUser method from the AccountManager class.
-    *
+    * @bug The method did not check if the user already existed before passing the username to AccountManager.registerUser(). (PFM-145).
     * @author Bilal Ansar
     */
 	static void handleRegister() {
