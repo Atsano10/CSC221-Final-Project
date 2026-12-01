@@ -14,11 +14,7 @@ import java.util.Map;
  * Handles persistent storage of user account credentials.
  * Passwords and security answers must be hashed before being passed here.
  *
- * @author 
- *  Nishat Salsabeel, Team Lead                        
- *	Ivan Chukharev
- *	Fahim Taleb
- *	Nusru Zaman
+ * @author Ivan Chukharev
  */
 public final class AccountStorage {
 

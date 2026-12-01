@@ -328,28 +328,33 @@ public class MenuController {
 		} return;
 	}
 
-	/**
-	 * Checks if there are any budgets, in any any year and lists them if true.
-	 * 
-	 * @return True if any budget exists, otherwise return false.
-	 * 
-	 * @author Apostolos Tsano
-	 */
-	static boolean isAnyBudget() {
-		List<Integer> years;
-        try {
-            years = BudgetStorage.getAvailableYears(AccountManager.getCurrentUser()); // Returns the years of every YYYY file it finds. 
-        } catch (IOException e) {
-            System.err.println("\nThe budgets you have saved could not be read.\n");
-            return false;
-        }
-        if (years.isEmpty()) {
-            System.err.println("\nYou have not uploaded any budgets.\n");
-            return false;
-        }
-        System.out.println("\nYour budgets are: " + years);
-		return true;
-	}
+ 	/**
+     * Lists the current user's saved budget years as a numbered menu and lets them pick one.
+     *
+     * @return The year the user picked, or -1 if they dont have budgets or if the budgets could not be read.
+     *
+     * @author Apostolos Tsano
+     */
+    static int selectBudgetYear() {
+            List<Integer> years;
+            try {
+                    years = BudgetStorage.getAvailableYears(AccountManager.getCurrentUser()); // Returns all the years of YYYY files.
+					
+            } catch (IOException e) {
+                    System.err.println("\nThe budgets you saved could not be read.\n");
+                    return -1;
+            }
+            if (years.isEmpty()) {
+                    System.err.println("\nYou have not uploaded any budgets.\n");
+                    return -1;
+            }
+            System.out.println("\nYour budgets:");
+            for (int i = 0; i < years.size(); i++) {
+                    System.out.println((i + 1) + ". " + years.get(i));
+            }
+            int selection = getMenuSelection(years.size());
+            return years.get(selection - 1);
+    }
 	
 	/**
 	 * This will skip blank lines to find the header line of the to-be-read file.
@@ -514,20 +519,11 @@ public class MenuController {
 	* @author Bilal Ansar
 	*/
 	static void handleAudit() {
-		if (!isAnyBudget()) {
-            return;
-        }
-
-		System.out.println("\nEnter the year of the budget you want to audit:");
-		int targetYear;
-		try {
-			targetYear = input.nextInt();
-		} catch (InputMismatchException e) {
-			System.err.println("\nInvalid year input.\n");
+		// 
+		int targetYear = selectBudgetYear(); // Now lists the users budgets so they can directly pick one.
+		if (targetYear == -1){ // This is for when no year is picked.
 			return;
 		}
-		
-		input.nextLine();
 		
 		Budget budgetToAudit = BudgetStorage.getBudget(AccountManager.getCurrentUser(), targetYear);
 		
@@ -541,35 +537,25 @@ public class MenuController {
 	}
 	
   /**
-    * Generates a report for a year the user picks, and then shows it on screen or saves it to 
-	* a file depending on user request.
-    *
-    * Asks for a year.
-	* Builds the report if the budget exists, and tells the user if it doesnt.
+    * Asks the user to pick from their list of saved budgets.
+	* 
+	* Then builds a report for the year selected, and tells the user if it could not be loaded.
     *
     * @author Bilal Ansar
+	* @author Apostolos Tsano
     */
 	static void handleLoadYear() {
-		if (!isAnyBudget()) {
-            return;
-        }
+		// Picks from guranteed years.
+		int targetYear = selectBudgetYear(); 
+		if (targetYear == -1){
+			return;
+		}
 
-		System.out.println("\nEnter the year you need a report for:");
-		int targetYear;
-		try {
-			targetYear = input.nextInt();
-		} catch (InputMismatchException e) {
-			System.err.println("\nInvalid year input.\n");
+		Budget budgetToLoad = BudgetStorage.getBudget(AccountManager.getCurrentUser(), targetYear);
+		if (budgetToLoad == null){
+			System.err.println("\nThe budget for the year " + targetYear + " could not load.\n");
 			return;
 		}
-		
-		if (!BudgetStorage.budgetExists(AccountManager.getCurrentUser(), targetYear)) {
-			System.err.println("\nThere is no budget for the specified year.\n");
-			return;
-		}
-		
-		
-		Budget budgetToLoad = BudgetStorage.getBudget(AccountManager.getCurrentUser(), targetYear); 
 		String report = Reports.formatSummaryAnalysis(budgetToLoad);
 		
 		System.out.println("Would you like to view your report or save it to a file?\n");
@@ -593,39 +579,29 @@ public class MenuController {
 	}
 
   /**
-    * Handles deleting all data for a specified year.
-    *
-    * Prompts the user to enter the target year to delete.
-    * Removes matching year record.
-    * Notifies the user whether the year was deleted or not found.
+    * Lets the user pick from his saved budgets. 
+	* 
+	* Asks the user to confirm before any deletion, and notifies the user when a budget gets deleted.
     *
     * @author Junyu Chen
 	* @throws IOException 
     */
 	static void handleDeleteYear() throws IOException {
-		if (!isAnyBudget()) {
-            return;
-        }
-		
-		System.out.println("Are you sure you want to delete a budget? y/n");
-		if (!isYes()) {
+		int targetYear = selectBudgetYear();
+		if (targetYear == -1){
 			return;
 		}
 		
-		System.out.println("\nEnter the year of the budget you want to delete:");
-		int targetYear;
-		try {
-			targetYear = input.nextInt();
-		} catch (InputMismatchException e) {
-			System.err.println("\nInvalid year input.\n");
+		System.out.println("Are you sure you want to delete your budget? y/n");
+		if (!isYes()) {
 			return;
 		}
 		
 		if (BudgetStorage.budgetExists(AccountManager.getCurrentUser(), targetYear)) {
 			BudgetStorage.deleteBudget(AccountManager.getCurrentUser(), targetYear);
-			System.out.println("\nThe budget for the specified year was successfully deleted.\n");
+			System.out.println("\nThe budget for the year " + targetYear + " was successfully deleted.\n");
 		} else {
-			System.err.println("\nThere is no budget for the specified year.\n");
+			System.err.println("\nYour budget could not be deleted.\n");
 		}
 	}
 
