@@ -71,7 +71,8 @@ class MenuController {
 			System.out.println("\n1. Budget actions");
 			System.out.println("2. Options");
 			System.out.println("3. Help");
-			System.out.println("4. Exit");
+			System.out.println("4. Logout");
+			System.out.println("5. Exit");
 			doMenuAction(getMenuSelection(4));
 		} 
 	}
@@ -127,7 +128,8 @@ class MenuController {
 				case 1 -> handleBudgetActions();
 				case 2 -> handleOptions();
 				case 3 -> handleHelp();
-				case 4 -> handleExit();
+				case 4 -> handleLogout();
+				case 5 -> handleExit();
 			}
 		}
 	}
@@ -156,7 +158,7 @@ class MenuController {
     * Calls this function if the user selects register. This method takes input from the user 
     * for username, password, security question, and answer. Then it passes these as parameters 
     * to the registerUser method from the AccountManager class.
-    * @bug The method did not check if the user already existed before passing the username to AccountManager.registerUser() (PFM-145).
+    *
     * @author Bilal Ansar
     */
 	static void handleRegister() {
@@ -277,15 +279,13 @@ class MenuController {
 	static void handleOptions() {
 		System.out.println("1. Change password");
 		System.out.println("2. Delete account");
-		System.out.println("3. Logout");
-		System.out.println("4. Go back");
+		System.out.println("3. Go back");
 
-		int selection = getMenuSelection(4);
+		int selection = getMenuSelection(3);
 
 		switch (selection) {
 			case 1 -> handleChangePassword();
 			case 2 -> handleDeleteAccount();
-			case 3 -> handleLogout();
 		}
 		return;
 	}
