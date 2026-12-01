@@ -1,12 +1,15 @@
-package dataaudit; 
+package dataaudit;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
 import java.util.HashSet;
 import java.util.HashMap;
+import accounts.AccountManager;
 import storage.Budget;
+import storage.BudgetStorage;
 import storage.BudgetTransaction;
 
 
@@ -60,6 +63,7 @@ public class DataAudit {
                     System.out.println("\nFinding duplicates...");
                     ArrayList<AuditFinding> duplicates = findDuplicates(budgetFile);
                     printFindings(duplicates, FindingType.DUPLICATE);
+                    budgetFile = removeFindings(budgetFile, duplicates, scanner);
 					System.out.println();
                     break;
                 
@@ -67,6 +71,7 @@ public class DataAudit {
                     System.out.println("\nFinding anomalies...");
                     ArrayList<AuditFinding> anomalies = findAnomalies(budgetFile, excludedCategories);
                     printFindings(anomalies, FindingType.ANOMALY);
+                    budgetFile = removeFindings(budgetFile, anomalies, scanner);
 					System.out.println();
                     break; 
                      
@@ -80,6 +85,57 @@ public class DataAudit {
             }
         }
     };
+
+    /**
+     * Asks the user whether to remove every flagged transaction from their budget file.
+     * If they agree, a new budget without those transactions is saved over the
+     * year's CSV file.
+     *
+     * Each finding removes exactly one matching transaction, so for duplicates
+     * the first copy is kept and only the extra copies are deleted.
+     *
+     * @param budgetFile current transaction data
+     * @param findings flagged transactions (duplicates or anomalies)
+     * @param scanner shared scanner from whoever calls function
+     * @return New budget file if saved else the original
+     *
+     * @author Hamet
+     */
+    private static Budget removeFindings(Budget budgetFile, ArrayList<AuditFinding> findings, Scanner scanner) {
+        if (findings == null || findings.isEmpty()) {
+            return budgetFile;
+        }
+
+        System.out.print("\nRemove all " + findings.size()
+                + " flagged transaction(s) from your file? (y/n): ");
+        String answer = scanner.nextLine().trim();
+        if (!answer.equalsIgnoreCase("y")) {
+            System.out.println("No changes were made to your file.");
+            return budgetFile;
+        }
+
+        List<BudgetTransaction> remaining = new ArrayList<>(budgetFile.transactions());
+        int removed = 0;
+        for (AuditFinding finding : findings) {
+            if (finding != null && remaining.remove(finding.transaction())) {
+                removed++;
+            }
+        }
+
+        Budget cleaned = new Budget(budgetFile.year(), remaining);
+        try {
+            if (!BudgetStorage.updateBudget(AccountManager.getCurrentUser(), cleaned)) {
+                System.err.println("Could not find the budget file to update. No changes were saved.");
+                return budgetFile;
+            }
+        } catch (IOException | IllegalArgumentException e) {
+            System.err.println("Could not save changes: " + e.getMessage());
+            return budgetFile;
+        }
+
+        System.out.println("Removed " + removed + " transaction(s) and saved your file.");
+        return cleaned;
+    }
 
     /**
      * Finds transactions that are the same
@@ -100,7 +156,7 @@ public class DataAudit {
         {
             String reason = "Transaction has already appeared";
             AuditFinding finding = new AuditFinding(
-                transaction.toString(), FindingType.DUPLICATE, reason);
+                transaction, transaction.toString(), FindingType.DUPLICATE, reason);
 
             duplicates.add(finding);
         }
@@ -145,7 +201,7 @@ public class DataAudit {
                 if (Math.abs((long)transaction.amount()) > bound) {
                     String reason = String.format("Amount %d is out of normal range for %s (median %.2f, bound %.2f)",
                             transaction.amount(), category, median, bound);
-                    anomalies.add(new AuditFinding(transaction.toString(), FindingType.ANOMALY, reason));
+                    anomalies.add(new AuditFinding(transaction, transaction.toString(), FindingType.ANOMALY, reason));
                 }
             }
         }
@@ -272,7 +328,18 @@ public static void printFindings(ArrayList<AuditFinding> records, FindingType ty
     }
     System.out.println("Total findings is : " + count);
 }
-    public record AuditFinding(String entry, FindingType type, String reason) {};
+
+    /**
+     * One transaction flagged by the audit as a duplicate or an anomaly.
+     *
+     * @param transaction the flagged transaction, kept so it can be removed from the budget file
+     * @param entry readable text of the transaction, used when printing findings and in reports
+     * @param type whether the transaction is a duplicate or an anomaly
+     * @param reason explanation of why the transaction was flagged
+     *
+     * @author Hamet
+     */
+    public record AuditFinding(BudgetTransaction transaction, String entry, FindingType type, String reason) {};
     /**
      * Mark a transaction as a duplicate or anomaly/outlier
      * @author Hamet
