@@ -68,8 +68,13 @@ public final class CsvValidator {
 	 * @author Shadman
 	 */
 	public static boolean validateDate(String date) {
+		if (date == null) {
+			return false;
+		}
+		date = date.trim();
+
 		// Enforcing MM/DD/YYYY format.
-		if (date == null || !date.matches("\\d{2}/\\d{2}/\\d{4}")) {
+		if (!date.matches("\\d{2}/\\d{2}/\\d{4}")) {
 			return false;
 		}
 
@@ -122,6 +127,7 @@ public final class CsvValidator {
 		if (category == null) {
 			return false;
 		}
+		category = category.trim();
 		return INCOME_CATEGORIES.contains(category) || EXPENSE_CATEGORIES.contains(category);
 	}
 
