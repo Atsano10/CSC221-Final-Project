@@ -177,6 +177,9 @@ class MenuController {
 				if (!AccountValidator.validateUserName(username)) {
 					System.err.println("\nInvalid username. Try again.\n");
 					continue;
+				} if (AccountManager.findUser(username)) {
+					System.err.println("\nThe username you entered is taken. Try again.\n");
+					continue;
 				} break;
 			}
 			
@@ -225,10 +228,15 @@ class MenuController {
 					continue;
 				} break;
 			}
-		
-			AccountManager.registerUser(username, password, question, answer);
-			System.out.println("\nAccount created! You are now logged in.\n");
-			System.out.println("Welcome, " + AccountManager.getCurrentUser() + "!");
+			
+			if (AccountManager.registerUser(username, password, question, answer)) {
+				System.out.println("\nAccount created! You are now logged in.\n");
+				System.out.println("Welcome, " + AccountManager.getCurrentUser() + "!");
+				return;
+			} else {
+				System.err.println("Your account was not created due to an unknown error.");
+				return;
+			}
 	}
 
   /**
@@ -482,7 +490,10 @@ class MenuController {
 			if (!CsvValidator.validateCategory(parts[1])) {
 				System.err.println("\nThe category is invalid at: " + line + " Would you like to skip the row?\n");
 				System.out.println("Type 'yes' to skip this row.\nType 'no' to stop reading the file.");
-				if (!isYes()) { return; } 
+				if (!isYes()) { 
+					System.out.println("\nThe file read was abandoned.\n");
+					return; 
+				} 
 				continue;
 			}
 			
