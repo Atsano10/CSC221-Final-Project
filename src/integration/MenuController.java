@@ -46,7 +46,7 @@ class MenuController {
 	* @author Apostolos Tsano
 	*/
 	public static void main(String[] args)throws IOException{
-		System.out.println("Welcome to Personal FInance Manager!\n");
+		System.out.println("Welcome to Personal Finance Manager!\n");
 		
 		while (true) {
 			displayMainMenu();
@@ -293,7 +293,7 @@ class MenuController {
 		System.out.println("Enter username: ");
 		String username = input.nextLine();
 
-		if (!AccountStorage.findUser(username)) {
+		if (!AccountStorage.findUser(username.trim())) {
 			System.err.println("\nThere is no account with the specified username.\n");
 			return;
 		}
@@ -442,7 +442,7 @@ class MenuController {
 
 			// Checks if it has exactly 3 columns.
 			if (parts.length != 3) {
-				System.err.println("\nThe row format is invalid at: " + line + "Would you like to skip the row?\n");
+				System.err.println("\nThe row format is invalid at: " + line + " Would you like to skip the row?\n");
 				System.out.println("Type 'yes' to skip this row.\nType 'no' to stop reading the file.\n");
 				if (!isYes()) { 
 					System.out.println("\nThe file read was abandoned.\n");
@@ -452,7 +452,7 @@ class MenuController {
 			}
 
 			if (!CsvValidator.validateDate(parts[0])) {
-				System.err.println("\nThe date is invalid at: " + line + "Would you like to skip the row?\n");
+				System.err.println("\nThe date is invalid at: " + line + " Would you like to skip the row?\n");
 				System.out.println("Type 'yes' to skip this row.\nType 'no' to stop reading the file.\n");
 				if (!isYes()) { 
 					System.out.println("\nThe file read was abandoned.\n");
@@ -465,7 +465,7 @@ class MenuController {
 			String[] tempDate = parts[0].split("/");
 			
 			if (!InputValidator.validateYear(tempDate[2])) {
-				System.err.println("\nThe year is invalid at: " + line + "Would you like to skip the row?\n");
+				System.err.println("\nThe year is invalid at: " + line + " Would you like to skip the row?\n");
 				System.out.println("Type 'yes' to skip this row.\nType 'no' to stop reading the file.\n");
 				if (!isYes()) { 
 					System.out.println("\nThe file read was abandoned.\n");
@@ -474,27 +474,15 @@ class MenuController {
 				continue;
 			}
 			
-			year = Integer.parseInt(tempDate[2]);
-
-			// Check if a budget for the year in the first row already exists before doing anything else.
-			if (BudgetStorage.budgetExists(AccountManager.getCurrentUser(), year) && count == 0) {
-				System.out.println("\nA budget already exists with the year " + year + ". Would you like to overwrite this budget? y/n ");
-				if (!isYes()) { 
-					System.out.println("\nThe file read was abandoned.\n");
-					return; 
-				}  
-				overwrite = true;
-			}
-
 			if (!CsvValidator.validateCategory(parts[1])) {
-				System.err.println("\nThe category is invalid at: " + line + "Would you like to skip the row?\n");
+				System.err.println("\nThe category is invalid at: " + line + " Would you like to skip the row?\n");
 				System.out.println("Type 'yes' to skip this row.\nType 'no' to stop reading the file.");
 				if (!isYes()) { return; } 
 				continue;
 			}
 			
 			if (!CsvValidator.validateAmount(parts[2], parts[1])) {
-				System.err.println("\nThe amount is invalid at: " + line + "Would you like to skip the row?\n");
+				System.err.println("\nThe amount is invalid at: " + line + " Would you like to skip the row?\n");
 				System.out.println("Type 'yes' to skip this row.\nType 'no' to stop reading the file.\n");
 				if (!isYes()) { 
 					System.out.println("\nThe file read was abandoned.\n");
@@ -509,14 +497,26 @@ class MenuController {
 			// Assigns the date of the first row to a variable.
 			// Incrementing count here also avoids giving an overwrite message multiple times.
 			if (count == 0) { 
-				firstRowYear = tempDate[2]; 
-				count++;
+				firstRowYear = tempDate[2];
 			// File read is abandoned if the year in the second row does not match the year in the first.
 			} else { 
 				if (!firstRowYear.equals(tempDate[2])) { 
 					System.err.println("\nThere are conflicting years in your file. Each file must have data from only one year.\n");
 					return; 
 				}
+			}
+			
+			year = Integer.parseInt(tempDate[2]);
+
+			// Check if a budget for the year in the first row already exists before doing anything else.
+			if (BudgetStorage.budgetExists(AccountManager.getCurrentUser(), year) && count == 0) {
+				System.out.println("\nA budget already exists with the year " + year + ". Would you like to overwrite this budget? y/n ");
+				count++;
+				if (!isYes()) { 
+					System.out.println("\nThe file read was abandoned.\n");
+					return; 
+				}  
+				overwrite = true;
 			}
 			
 			month = Integer.parseInt(tempDate[0]);
@@ -536,8 +536,8 @@ class MenuController {
 			return;
 		}
 		
-		if (year == 0) {
-			System.err.println("\nThe year for the budget file is invalid.\n");
+		if (transactions.isEmpty()) {
+			System.err.println("\nThere were no valid rows in the uploaded file.\n");
 			return;
 		}
 		
