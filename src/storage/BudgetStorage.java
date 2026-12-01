@@ -14,12 +14,7 @@ import java.util.stream.Stream;
  * Each user has a directory under data/budgets, and each calendar year is
  * stored in one CSV file named YYYY.csv.
  *
- * @author 
- *	Nishat Salsabeel, Team Lead                        
- *	Ivan Chukharev
- *	Fahim Taleb
- *	Nusru Zaman
- */
+ * @author 	Ivan Chukharev
 public final class BudgetStorage {
 
     private BudgetStorage() {
