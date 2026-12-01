@@ -80,7 +80,7 @@ public class MenuController {
 	* 
 	* @param The number of choices the menu will have. This allows this function to be used for menus with varying choice sizes.
 	* @return An int from 1 - [number of menu options] chosen by the user.
-	* @bug Entering an out of range number, delted the user's next input. (PFM-122).
+	* @bug An out of range menu number made the menu swallow the user's next input (PFM-122).
 	* @author Bilal Ansar
 	*/
 	static int getMenuSelection(int choices) {
