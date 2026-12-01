@@ -27,6 +27,7 @@ public final class BudgetStorage {
      * @param year budget year
      * @return loaded budget
      * @throws IOException if the file is missing or invalid
+     * @author Ivan Chukharev
      */
     public static Budget loadBudget(String username, int year) throws IOException {
         Path file = BudgetFileManager.getFilePath(username, year);
@@ -91,7 +92,7 @@ public final class BudgetStorage {
      * @param year budget year
      * @return true if the budget file was deleted
      * @throws IOException if deletion fails
-     * @author Nishat Salsabeel
+     * @author Ivan Chukharev
      */
     public static boolean deleteBudget(String username, int year) throws IOException {
         Path file = BudgetFileManager.getFilePath(username, year);
@@ -104,7 +105,7 @@ public final class BudgetStorage {
      * @param username account username
      * @return ascending list of available years
      * @throws IOException if the user's budget directory cannot be read
-     * @author Nishat Salsabeel
+     * @author Ivan Chukharev
      */
     public static List<Integer> getAvailableYears(String username) throws IOException {
         // Validate username and get the user's directory through the path helper.
@@ -133,7 +134,7 @@ public final class BudgetStorage {
      * @param username account username
      * @param year budget year
      * @return true if the annual CSV exists
-     * @author Nishat Salsabeel
+     * @author Ivan Chukharev
      */
     public static boolean budgetExists(String username, int year) {
         try {
@@ -150,7 +151,7 @@ public final class BudgetStorage {
      * @param username account username
      * @param year budget year
      * @return budget, or null if it does not exist or cannot be read
-     * @author Nishat Salsabeel
+     * @author Ivan Chukharev
      */
     public static Budget getBudget(String username, int year) {
         try {
@@ -170,7 +171,7 @@ public final class BudgetStorage {
      * @param username account username
      * @return true if the user's budget directory was removed or did not exist
      * @throws IOException if a file cannot be deleted
-     * @author Nishat Salsabeel
+     * @author Ivan Chukharev
      */
     public static boolean deleteAllBudgets(String username) throws IOException {
         Path directory = BudgetFileManager.getFilePath(username, 1).getParent();
