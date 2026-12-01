@@ -234,7 +234,7 @@ class MenuController {
 				System.out.println("Welcome, " + AccountManager.getCurrentUser() + "!");
 				return;
 			} else {
-				System.err.println("Your account was not created due to an unknown error.");
+				System.err.println("\nAn unknown error occured. Your account was not created.\n");
 				return;
 			}
 	}
