@@ -177,7 +177,7 @@ class MenuController {
 				if (!AccountValidator.validateUserName(username)) {
 					System.err.println("\nInvalid username. Try again.\n");
 					continue;
-				} if (AccountManager.findUser(username)) {
+				} if (AccountStorage.findUser(username)) {
 					System.err.println("\nThe username you entered is taken. Try again.\n");
 					continue;
 				} break;
