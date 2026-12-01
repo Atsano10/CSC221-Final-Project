@@ -167,20 +167,26 @@ public class DataAudit {
 	    return duplicates;
 	}
 
-    /**
-     * Finds outlier data for each category independently.
-     * Excluded categories are skipped.
-     *
-     * @param budgetFile transaction data
-     * @param exclusion categories to leave out of the anomaly check
-     * @return list of anomaly entries
-     *
-     * @author Hamet
-	 * @bug Math.abs overflowed for the minimum int transaction amount (PFM-126)
-     */
+/**
+ * Finds outlier data for each category independently.
+ * Excluded categories are skipped.
+ * A transaction is flagged if its absolute amount is
+ * above 2.5 times or below 1/2.5 of the category median.
+ *
+ * @param budgetFile transaction data
+ * @param exclusion categories to leave out of the anomaly check
+ * @return list of anomaly entries, or an empty list for null inputs
+ *
+ * @author Hamet
+ * @author Haoyang Liang
+ * @bug Math.abs overflowed for the minimum int transaction amount (PFM-126)
+ */
+	
     public static ArrayList<AuditFinding> findAnomalies(Budget budgetFile, ArrayList<String> exclusion){
         ArrayList<AuditFinding> anomalies = new ArrayList<>();
-
+		if(budgetFile== null || budgetFile.transactions() == null || exclusion == null){
+			return anomalies;
+		}
 
         HashMap<String, List<BudgetTransaction>> byCategory = new HashMap<>();
         for (BudgetTransaction transaction : budgetFile.transactions()) {
@@ -197,12 +203,14 @@ public class DataAudit {
         for (String category : byCategory.keySet()) {
             List<BudgetTransaction> group = byCategory.get(category);
             double median = medianAmount(group);
-            double bound = ANOMALYBOUND * median;
+            double upperBound = ANOMALYBOUND * median;
+			double lowerBound = median / ANOMALYBOUND;
 
             for (BudgetTransaction transaction : group) {
-                if (Math.abs((long)transaction.amount()) > bound) {
-                    String reason = String.format("Amount %d is out of normal range for %s (median %.2f, bound %.2f)",
-                            transaction.amount(), category, median, bound);
+				long amount = Math.abs((long)transaction.amount());
+                if (amount > upperBound || amount < lowerBound) {
+                    String reason = String.format("Amount %d is out of normal range for %s (median %.2f, range %.2f - %.2f)",
+                            transaction.amount(), category, median, lowerBound, upperBound);
                     anomalies.add(new AuditFinding(transaction, transaction.toString(), FindingType.ANOMALY, reason));
                 }
             }
