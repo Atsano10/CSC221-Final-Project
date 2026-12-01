@@ -138,32 +138,34 @@ public class DataAudit {
     }
 
     /**
-     * Finds transactions that are the same
-     * 
-     * @param budgetFile transaction data
-     * @return list of entries for each duplicate
-     * 
+     * Finds duplicate transactions by checking whether they are equal.
+	 * Keeps the first occurrence and flags each additional copy.	 
+	 *
+     * @param budgetFile Transaction data to check.
+     * @return List of duplicate findings, excluding the first occurrence.
+	 *		   Returns an empty list if there are no duplicates, the transaction
+	 *		   list is empty, or the budget or transaction list is null.
+     * 	      
      * @author Javier
      */
-    public static ArrayList<AuditFinding> findDuplicates(Budget budgetFile)
-{
-    ArrayList<AuditFinding> duplicates = new ArrayList<>();
-    HashSet<BudgetTransaction> seen = new HashSet<>();
-
-    for (BudgetTransaction transaction : budgetFile.transactions())
-    {
-        if (!seen.add(transaction))
-        {
-            String reason = "Transaction has already appeared";
-            AuditFinding finding = new AuditFinding(
-                transaction, transaction.toString(), FindingType.DUPLICATE, reason);
-
-            duplicates.add(finding);
-        }
-    }
-
-    return duplicates;
-}
+    public static ArrayList<AuditFinding> findDuplicates(Budget budgetFile) {
+		ArrayList<AuditFinding> duplicates = new ArrayList<>();
+	  
+		if (budgetFile == null || budgetFile.transactions() == null) {
+	            return duplicates;
+	        }
+	
+	    HashSet<BudgetTransaction> seen = new HashSet<>();
+		
+	    for (BudgetTransaction transaction : budgetFile.transactions()) {
+	        if (!seen.add(transaction)) {
+	            String reason = "The Duplicate of a previous transaction.";
+	            AuditFinding finding = new AuditFinding(transaction, transaction.toString(), FindingType.DUPLICATE, reason);
+	            duplicates.add(finding);
+	        }
+	    }
+	    return duplicates;
+	}
 
     /**
      * Finds outlier data for each category independently.
