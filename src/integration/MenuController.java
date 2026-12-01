@@ -514,6 +514,7 @@ class MenuController {
 			// Incrementing count here also avoids giving an overwrite message multiple times.
 			if (count == 0) { 
 				firstRowYear = tempDate[2];
+				count++;
 			// File read is abandoned if the year in the second row does not match the year in the first.
 			} else { 
 				if (!firstRowYear.equals(tempDate[2])) { 
@@ -525,15 +526,16 @@ class MenuController {
 			year = Integer.parseInt(tempDate[2]);
 
 			// Check if a budget for the year in the first row already exists before doing anything else.
-			if (BudgetStorage.budgetExists(AccountManager.getCurrentUser(), year) && count == 0) {
+			if (BudgetStorage.budgetExists(AccountManager.getCurrentUser(), year) && count == 1) {
 				System.out.println("\nA budget already exists with the year " + year + ". Would you like to overwrite this budget? y/n ");
-				count++;
 				if (!isYes()) { 
 					System.out.println("\nThe file read was abandoned.\n");
 					return; 
 				}  
 				overwrite = true;
 			}
+			
+			
 			
 			month = Integer.parseInt(tempDate[0]);
 			day = Integer.parseInt(tempDate[1]);
@@ -642,7 +644,7 @@ class MenuController {
 			return;
 		}
 		
-		System.out.println("Are you sure you want to delete your budget? y/n");
+		System.out.println("Are you sure you want to delete the budget for the year " + targetYear + "? y/n");
 		if (!isYes()) {
 			return;
 		}
