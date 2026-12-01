@@ -73,7 +73,7 @@ class MenuController {
 			System.out.println("3. Help");
 			System.out.println("4. Logout");
 			System.out.println("5. Exit");
-			doMenuAction(getMenuSelection(4));
+			doMenuAction(getMenuSelection(5));
 		} 
 	}
 	
