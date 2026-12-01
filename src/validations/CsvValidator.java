@@ -68,8 +68,13 @@ public final class CsvValidator {
 	 * @author Shadman
 	 */
 	public static boolean validateDate(String date) {
+		if (date == null) {
+			return false;
+		}
+		date = date.trim();
+
 		// Enforcing MM/DD/YYYY format.
-		if (date == null || !date.matches("\\d{2}/\\d{2}/\\d{4}")) {
+		if (!date.matches("\\d{2}/\\d{2}/\\d{4}")) {
 			return false;
 		}
 
@@ -122,23 +127,29 @@ public final class CsvValidator {
 		if (category == null) {
 			return false;
 		}
+		category = category.trim();
 		return INCOME_CATEGORIES.contains(category) || EXPENSE_CATEGORIES.contains(category);
 	}
 
 	/**
-	 * Checks that the amount is a whole number whose sign matches the category
-	 * (income positive, expense negative). "Other" is checked for format only.
+	 * Checks that the amount is a non-zero whole number that fits in an int, and
+	 * whose sign matches the category (income positive, expense negative). "Other"
+	 * is checked for format, size and zero only.
 	 * <p>
-	 * If the category is not a recognized category, only the format is checked,
-	 * because the sign cannot be judged. The bad category is reported separately by
-	 * {@link #validateCategory(String)}.
+	 * If the category is not a recognized category, only the format, size and zero
+	 * are checked, because the sign cannot be judged. The bad category is reported
+	 * separately by {@link #validateCategory(String)}.
 	 *
-	 * @param amount   The amount string from the file, for example "-45".
+	 * @param amount   The amount string from the file.
 	 * @param category The category from the same row, used to check the sign.
-	 * @return True if the amount is a whole number and its sign matches the
-	 *         category.
+	 * @return True if the amount is a non-zero whole number within the int range
+	 *         and its sign matches the category.
 	 *
 	 * @author Julio
+	 * @bug Amounts outside the int range were accepted, causing a
+	 *      NumberFormatException in MenuController.handleReadFile (PFM-107)
+	 * @bug A zero amount was accepted for the Other category, causing an
+	 *      IllegalArgumentException in the BudgetTransaction constructor (PFM-108)
 	 */
 	public static boolean validateAmount(String amount, String category) {
 		if (!isWholeNumber(amount)) {
@@ -146,14 +157,21 @@ public final class CsvValidator {
 		}
 		String trimmed = amount.trim();
 
-		// Sign can't be checked for "Other" or unknown categories.
-		if (category == null || category.equals("Other") || !validateCategory(category)) {
-			return true;
+		// Reject amount outside of int range.
+		try {
+			Integer.parseInt(trimmed);
+		} catch (NumberFormatException e) {
+			return false;
 		}
 
 		// A zero amount is neither income nor an expense.
 		if (isZero(trimmed)) {
 			return false;
+		}
+
+		// Sign can't be checked for "Other" or unknown categories.
+		if (category == null || category.equals("Other") || !validateCategory(category)) {
+			return true;
 		}
 
 		boolean negative = trimmed.startsWith("-");
@@ -225,7 +243,16 @@ public final class CsvValidator {
 		if (!isWholeNumber(amount)) {
 			problems.add("invalid amount (must be a whole number, no cents)");
 		} else if (!validateAmount(amount, category)) {
-			if (isZero(amount)) {
+			boolean fitsInInt = true;
+			try {
+				Integer.parseInt(amount);
+			} catch (NumberFormatException e) {
+				fitsInInt = false;
+			}
+
+			if (!fitsInInt) {
+				problems.add("invalid amount (must be between -2147483648 and 2147483647)");
+			} else if (isZero(amount)) {
 				problems.add("invalid amount (must not be zero)");
 			} else if (INCOME_CATEGORIES.contains(category) && !EXPENSE_CATEGORIES.contains(category)) {
 				problems.add("invalid amount (income must be positive)");
@@ -285,7 +312,25 @@ public final class CsvValidator {
 			report.add("File has a header but no data rows");
 		}
 
+		// The file name must be YYYY.csv (lowercase only, as BudgetStorage requires).
+		Path nameOnly = path.getFileName();
+
+		String name;
+		if (nameOnly == null) {
+			name = "";
+		} else {
+			name = nameOnly.toString();
+		}
+
+		// True if the name is exactly YYYY.csv.
+		boolean validName = name.matches("\\d{4}\\.csv");
+
+		// A valid file name sets the year every date must match.
+		// Otherwise the first valid date sets it.
 		String fileYear = null;
+		if (validName) {
+			fileYear = name.substring(0, 4);
+		}
 		for (int i = 1; i < last; i++) {
 			int lineNumber = i + 1;
 			String line = lines.get(i);
@@ -305,21 +350,8 @@ public final class CsvValidator {
 			}
 		}
 
-		// The file name must be YYYY.csv and match the year of the dates.
-		Path nameOnly = path.getFileName();
-
-		String name;
-		if (nameOnly == null) {
-			name = "";
-		} else {
-			name = nameOnly.toString();
-		}
-
-		if (!name.matches("\\d{4}\\.[cC][sS][vV]")) {
+		if (!validName) {
 			report.add("File name \"" + name + "\" must be in the form YYYY.csv");
-		} else if (fileYear != null && !name.substring(0, 4).equals(fileYear)) {
-			report.add(
-					"File name year " + name.substring(0, 4) + " does not match the year " + fileYear + " in the file");
 		}
 
 		return report;

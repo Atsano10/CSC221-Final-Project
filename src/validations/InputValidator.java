@@ -16,12 +16,16 @@ public final class InputValidator {
 
 	/**
 	 * Earliest year the PFM accepts.
+	 *
+	 * @author Kareem
 	 */
 	public static final int MIN_YEAR = 1900;
 
 	/**
 	 * Every valid income and expense category, spelled exactly as in the spec.
 	 * "Other" appears once because it is both an income and an expense category.
+	 *
+	 * @author Kareem
 	 */
 	private static final List<String> VALID_CATEGORIES = List.of(
 			"Compensation", "Allowance", "Investments", "Other",
@@ -63,7 +67,13 @@ public final class InputValidator {
 	 * Checks that the file path or YYYY.csv name entered exists, is a file rather
 	 * than a folder, ends in .csv, and can be read. A bare file name is looked up
 	 * in the current working folder. Surrounding quotes (added by Windows
-	 * "Copy as path") are ignored.
+	 * "Copy as path") are ignored. If the file cannot be checked because access
+	 * is blocked (SecurityException), the method returns false instead of
+	 * crashing.
+	 * <p>
+	 * This only checks the file at the moment it is called. The code that later
+	 * opens and reads the file must still handle IOException, in case the file is
+	 * moved, deleted, or locked in between.
 	 *
 	 * @param filePath The file path or YYYY.csv file name the user entered.
 	 * @return True if the file exists, is not a folder, ends in .csv, and is
@@ -82,10 +92,14 @@ public final class InputValidator {
 		if (cleaned.isEmpty()) {
 			return false;
 		}
-		File file = new File(cleaned);
-		return file.isFile()
-				&& file.canRead()
-				&& file.getName().toLowerCase().endsWith(".csv");
+		try {
+			File file = new File(cleaned);
+			return file.isFile()
+					&& file.canRead()
+					&& file.getName().toLowerCase().endsWith(".csv");
+		} catch (SecurityException e) {
+			return false;
+		}
 	}
 
 	/**
