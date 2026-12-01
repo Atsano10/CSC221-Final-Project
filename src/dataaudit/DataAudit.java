@@ -54,7 +54,7 @@ public class DataAudit {
             String choice = scanner.nextLine().trim();
             switch(choice){
                 case "1":
-                    excludedCategories = chooseExcludedCategories(scanner);
+                    excludedCategories = chooseExcludedCategories(scanner, excludedCategories);
                     System.out.println("Excluded categories:" + excludedCategories);
 					System.out.println();
                     break;
@@ -231,23 +231,33 @@ public class DataAudit {
         return amounts.get(size / 2);
     }
    /**Asks the user which categories to exclude from anomaly detection.
+   	 *but selecting the same category again removes it from the exclusion list.
+     *@param scanner shared Scanner used for user input
+   	 *@param excluded list of previously excluded categories
      * @return list of excluded categories
      * @author Joseph
      */
-public static ArrayList<String> chooseExcludedCategories(Scanner scanner) 
+public static ArrayList<String> chooseExcludedCategories(Scanner scanner, ArrayList<String> excluded) 
 {
-	ArrayList<String> excluded = new ArrayList<>();
 	String[] categories = {"Compensation", "Allowance", "Investments", "Other", "Home", "Utilities", "Food", "Appearance", "Work", "Education", "Transportation", "Entertainment", "Professional Services"};
 
     while (true) 
 	{
-		System.out.println("\nEnter a category you want to exclude:");
+		System.out.println("\nEnter a category you want to add or remove:");
 		for(int i=0;i<categories.length;i++)
 		{
-			System.out.println((i+1)+"."+categories[i]);
+			String category= categories[i];
+			if(excluded.contains(category))
+			{
+				System.out.println((i+1)+"."+category+" (Excluded)");
+			}
+			else
+			{
+				System.out.println((i+1)+"."+category);
+			}
 		}
 		System.out.println("0. DONE");
-		System.out.println("Enter your choice");
+		System.out.println("Enter your choice: ");
 		String input= scanner.nextLine().trim();
 		
         if (input.equals("0")) 
@@ -263,14 +273,15 @@ public static ArrayList<String> chooseExcludedCategories(Scanner scanner)
 				continue;
 			}
 			String category= categories[choice-1];
-			if(!excluded.contains(category))
+			if(excluded.contains(category))
 			{
-				excluded.add(category);
-				System.out.println(category+" exlcuded ");
+				excluded.remove(category);
+				System.out.println(category+" removed from exclusions.");
 			}
 			else
 			{
-				System.out.println("The category is already excluded");
+				excluded.add(category);
+				System.out.println(category+" excluded.");
 			}
         }
 		catch(NumberFormatException e)
@@ -283,36 +294,44 @@ public static ArrayList<String> chooseExcludedCategories(Scanner scanner)
     
     /** This will print all strange transactions like duplicates or anamolys found during the audit.
      * @param records list of flagged transactions
+	 *@param type the type of audit being displayed
      * @author Joseph
      */
 public static void printFindings(ArrayList<AuditFinding> records, FindingType type)
 {
-	System.out.println("===== ! Data Audit Results ! =====");
-	if (records == null || records.isEmpty())
+	System.out.println("=====  Data Audit Results  =====");
+	
+	if(type == null)
 	{
-		if(type == FindingType.DUPLICATE)
-		{
-			System.out.println("No duplicate transactions found");
-		}
-		else
-		{
-			System.out.println("No anomaly transactions found");
-		}
-        return;
-    }
+		System.out.println("Error: Invalid audit type");
+		return;
+	}
+	if(records==null)
+	{
+		System.out.println("Error: Aduit results are unavailable");
+		return;
+	}
+    
 	int count = 0;
 	for (AuditFinding finding : records) 
 	{
-		if (finding != null) 
+		if (finding == null) 
 		{
-            count++;
+			System.out.println("Warning: a null finding was ignored");
+			continue;
+        }
+		if(finding.type()!=type)
+		{
+			System.out.println("Warning: a finding with am unexpected type was ignored");
+			continue;
+		}
+		count++;
 			System.out.println();
             System.out.println("Finding #" + count);
             System.out.println("Transaction: " + finding.entry());
             System.out.println("Type: " + finding.type());
             System.out.println("Reason: " + finding.reason());
             System.out.println("----------------------------");
-        }
     }
 	if (count == 0) 
 	{
@@ -320,9 +339,9 @@ public static void printFindings(ArrayList<AuditFinding> records, FindingType ty
 	   {
 		   System.out.println("No duplicate transactions found");
 	   }
-	   else
+	   else if(type == FindingType.ANOMALY)
 	   {
-		   System.out.println("No anomaly transaction found");
+		   System.out.println("No anomalous transaction found");
 	   }
 		
     }
