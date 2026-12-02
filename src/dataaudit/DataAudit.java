@@ -11,6 +11,7 @@ import accounts.AccountManager;
 import storage.Budget;
 import storage.BudgetStorage;
 import storage.BudgetTransaction;
+import reports.Reports;
 
 
 /**
@@ -62,7 +63,7 @@ public class DataAudit {
                 case "2":
                     System.out.println("\nFinding duplicates...");
                     ArrayList<AuditFinding> duplicates = findDuplicates(budgetFile);
-                    printFindings(duplicates, FindingType.DUPLICATE);
+                    Reports.displayReport(Reports.formatAuditReport(duplicates));
                     budgetFile = removeFindings(budgetFile, duplicates, scanner);
 					System.out.println();
                     break;
@@ -70,7 +71,7 @@ public class DataAudit {
                 case "3": 
                     System.out.println("\nFinding anomalies...");
                     ArrayList<AuditFinding> anomalies = findAnomalies(budgetFile, excludedCategories);
-                    printFindings(anomalies, FindingType.ANOMALY);
+                    Reports.displayReport(Reports.formatAuditReport(anomalies));
                     budgetFile = removeFindings(budgetFile, anomalies, scanner);
 					System.out.println();
                     break; 
