@@ -33,10 +33,14 @@ public final class AccountValidator {
 	}
 
 	/**
-	 * Checks that a username meets the application's account requirements.
-	 *
-	 * @param userName The username entered by the user.
-	 * @return True if the username is valid, otherwise false.
+	 * Checks whether a username meets the application's requirements.
+ 	 * A username must contain 3 to 20 characters.
+     * Only letters, numbers, and underscores are allowed.
+     * Leading and trailing whitespace is ignored during validation.
+     *
+ 	 * @param userName The username entered by the user.
+ 	 * @return True if the username is valid, otherwise false.
+ 	 * Returns false if the username is null.
 	 *
 	 * @author Mohammed Islam
 	 */
@@ -66,10 +70,14 @@ public final class AccountValidator {
 	}
 
 	/**
-	 * Checks that a password meets the application's password requirements.
-	 *
-	 * @param password The password entered by the user.
-	 * @return True if the password is valid, otherwise false.
+	 * Checks whether a password meets the application's requirements.
+ 	 * A password must contain at least 8 characters, one letter, and one number.
+ 	 * Special characters and whitespace are allowed.
+ 	 * Whitespace counts toward the minimum length.
+  	 *
+ 	 * @param password The password entered by the user.
+ 	 * @return True if the password is valid, otherwise false.
+ 	 * Returns false if the password is null.
 	 *
 	 * @author Mohammed Islam
 	 */
@@ -97,11 +105,12 @@ public final class AccountValidator {
 	}
 
 	/**
-	 * Checks that the secret answer entered by the user is valid.
-	 *
-	 * @param secretAnswer The secret answer entered by the user.
-	 * @return True if the secret answer is valid, otherwise false.
-	 *
+	 * Checks whether the secret answer meets the application's requirements.
+ 	 * The answer must contain at least 2 characters after trimming whitespace.
+ 	 *
+ 	 * @param secretAnswer The secret answer entered by the user.
+ 	 * @return True if the secret answer is valid, otherwise false.
+ 	 * Returns false if the answer is null.
 	 * @author Mohammed Islam
 	 */
 	public static boolean validateSecretAnswer(String secretAnswer) {
@@ -114,11 +123,13 @@ public final class AccountValidator {
 	}
 	
 	/**
-	 * Checks that the secret question entered by the user is valid.
-	 *
-	 * @param question The secret question entered by the user.
-	 * @return True if the secret question is valid, otherwise false.
-	 *
+	 * Checks whether the secret question meets the application's requirements.
+ 	 * The question must contain at least 5 characters after trimming whitespace.
+ 	 *
+ 	 * @param question The secret question entered by the user.
+ 	 * @return True if the secret question is valid, otherwise false.
+ 	 * Returns false if the question is null.
+	 * 
 	 * @author Julio
 	 */
 	public static boolean validateQuestion(String question) {
@@ -131,11 +142,12 @@ public final class AccountValidator {
 
 
 	/**
-	 * Checks and sanitizes a general string input.
-	 *
-	 * @param input The string entered by the user.
-	 * @return The trimmed string, or null if the input is null or empty.
-	 *
+	 * Checks and sanitizes a general string input by removing leading and
+ 	 * trailing whitespace.
+ 	 *
+ 	 * @param input The string entered by the user.
+ 	 * @return The trimmed string, or null if the input is null, empty, or
+ 	 * contains only whitespace
 	 * @author Mohammed Islam
 	 */
 	public static String validateString(String input) {

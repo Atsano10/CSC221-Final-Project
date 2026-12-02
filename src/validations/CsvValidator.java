@@ -157,6 +157,11 @@ public final class CsvValidator {
 		}
 		String trimmed = amount.trim();
 
+		// Ignore spaces around the category.
+		if (category != null) {
+			category = category.trim();
+		}
+
 		// Reject amount outside of int range.
 		try {
 			Integer.parseInt(trimmed);
