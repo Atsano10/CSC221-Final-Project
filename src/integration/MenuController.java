@@ -461,8 +461,9 @@ class MenuController {
 
 			// Checks if it has exactly 3 columns.
 			if (parts.length != 3) {
-				System.err.println("\nThe row format is invalid at: " + line + " Would you like to skip the row?\n");
-				System.out.println("Type 'yes' to skip this row.\nType 'no' to stop reading the file.\n");
+				System.err.println("\nThe row format is invalid at: " + line);
+				System.out.println("\nWould you like to skip this row and continue?\n");
+				System.out.println("Typing 'yes' will skip this row and continue.\nTyping 'no' will abandon the file read.\n");
 				if (!isYes()) { 
 					System.out.println("\nThe file read was abandoned.\n");
 					return; 
@@ -471,8 +472,9 @@ class MenuController {
 			}
 
 			if (!CsvValidator.validateDate(parts[0])) {
-				System.err.println("\nThe date is invalid at: " + line + " Would you like to skip the row?\n");
-				System.out.println("Type 'yes' to skip this row.\nType 'no' to stop reading the file.\n");
+				System.err.println("\nThe date is invalid at: " + line);
+				System.out.println("\nWould you like to skip this row and continue?\n");
+				System.out.println("Typing 'yes' will skip this row and continue.\nTyping 'no' will abandon the file read.\n");
 				if (!isYes()) { 
 					System.out.println("\nThe file read was abandoned.\n");
 					return; 
@@ -484,8 +486,9 @@ class MenuController {
 			String[] tempDate = parts[0].split("/");
 			
 			if (!InputValidator.validateYear(tempDate[2])) {
-				System.err.println("\nThe year is invalid at: " + line + " Would you like to skip the row?\n");
-				System.out.println("Type 'yes' to skip this row.\nType 'no' to stop reading the file.\n");
+				System.err.println("\nThe year is invalid at: " + line);
+				System.out.println("\nWould you like to skip this row and continue?\n");
+				System.out.println("Typing 'yes' will skip this row and continue.\nTyping 'no' will abandon the file read.\n");
 				if (!isYes()) { 
 					System.out.println("\nThe file read was abandoned.\n");
 					return; 
@@ -494,8 +497,9 @@ class MenuController {
 			}
 			
 			if (!CsvValidator.validateCategory(parts[1])) {
-				System.err.println("\nThe category is invalid at: " + line + " Would you like to skip the row?\n");
-				System.out.println("Type 'yes' to skip this row.\nType 'no' to stop reading the file.");
+				System.err.println("\nThe category is invalid at: " + line);
+				System.out.println("\nWould you like to skip this row and continue?\n");
+				System.out.println("Typing 'yes' will skip this row and continue.\nTyping 'no' will abandon the file read.\n");
 				if (!isYes()) { 
 					System.out.println("\nThe file read was abandoned.\n");
 					return; 
@@ -504,8 +508,9 @@ class MenuController {
 			}
 			
 			if (!CsvValidator.validateAmount(parts[2], parts[1])) {
-				System.err.println("\nThe amount is invalid at: " + line + " Would you like to skip the row?\n");
-				System.out.println("Type 'yes' to skip this row.\nType 'no' to stop reading the file.\n");
+				System.err.println("\nThe amount is invalid at: " + line);
+				System.out.println("\nWould you like to skip this row and continue?\n");
+				System.out.println("Typing 'yes' will skip this row and continue.\nTyping 'no' will abandon the file read.\n");
 				if (!isYes()) { 
 					System.out.println("\nThe file read was abandoned.\n");
 					return; 
@@ -533,11 +538,13 @@ class MenuController {
 
 			// Check if a budget for the year in the first row already exists before doing anything else.
 			if (BudgetStorage.budgetExists(AccountManager.getCurrentUser(), year) && count == 1) {
-				System.out.println("\nA budget already exists with the year " + year + ". Would you like to overwrite this budget? y/n ");
+				System.err.println("\nA budget already exists with the year " + year + ".");
+				System.out.println("\nWould you like to overwrite the previously saved budget?\n");
+				System.out.println("Typing 'yes' will overwrite the old budget with the new one.\nTyping 'no' will abandon the file read.\n");
 				if (!isYes()) { 
 					System.out.println("\nThe file read was abandoned.\n");
 					return; 
-				}  
+				} count++;
 				overwrite = true;
 			}
 			
@@ -616,7 +623,8 @@ class MenuController {
 		}
 		String report = Reports.formatSummaryAnalysis(budgetToLoad);
 		
-		System.out.println("Would you like to view your report or save it to a file?\n");
+		System.out.println("Would you like to view your report or save it to a file?");
+		System.out.println("Note: The file you want to write to must already exist.\n");
 		
 		System.out.println("1. View it here");
 		System.out.println("2. Save it to a file");
