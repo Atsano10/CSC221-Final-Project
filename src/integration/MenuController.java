@@ -136,12 +136,18 @@ public class MenuController {
     * Reads a file path from the user and checks if the file inputted exists. 
 	*
 	* @return The file path which is set by the user.
+	* @bug A file with wrapped with quotes around it would crash with InvalidPathException (PFM-144).
 	* 
 	* @author Apostolos Tsano
     */
 	static String promptForFilePath() {
 
 		String path = input.nextLine().trim();
+		
+		// Checks if the file has atleast two characters because checking for " ".
+		if (path.length() >= 2 && path.startsWith("\"") && path.endsWith("\"")){
+			path = path.substring(1, path.length()-1).trim(); // Trims the start and end.
+		}
 		
 		if (!InputValidator.validateFilePath(path)) {
 			System.err.println("\nThe file was not found.");
