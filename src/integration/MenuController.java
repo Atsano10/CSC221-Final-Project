@@ -82,6 +82,7 @@ class MenuController {
 	* 
 	* @param The number of choices the menu will have. This allows this function to be used for menus with varying choice sizes.
 	* @return An int from 1 - [number of menu options] chosen by the user.
+	* @bug An out of range menu number made the menu swallow the user's next input (PFM-122).
 	* @author Bilal Ansar
 	*/
 	static int getMenuSelection(int choices) {
@@ -100,7 +101,6 @@ class MenuController {
 			} 
 			if (selection > choices || selection < 1) {
 				System.err.println("Please pick a number from 1 to " + choices + ".");
-				input.nextLine();
 				continue;
 			} 
 			return selection;
@@ -139,12 +139,18 @@ class MenuController {
     * Reads a file path from the user and checks if the file inputted exists. 
 	*
 	* @return The file path which is set by the user.
+	* @bug A file with wrapped with quotes around it would crash with InvalidPathException (PFM-144).
 	* 
 	* @author Apostolos Tsano
     */
 	static String promptForFilePath() {
 
 		String path = input.nextLine().trim();
+		
+		// Checks if the file has atleast two characters because checking for " ".
+		if (path.length() >= 2 && path.startsWith("\"") && path.endsWith("\"")){
+			path = path.substring(1, path.length()-1).trim(); // Trims the start and end.
+		}
 		
 		if (!InputValidator.validateFilePath(path)) {
 			System.err.println("\nThe file was not found.");
