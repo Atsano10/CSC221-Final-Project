@@ -15,6 +15,7 @@ import java.util.stream.Stream;
  * stored in one CSV file named YYYY.csv.
  *
  * @author 	Ivan Chukharev
+ */
 public final class BudgetStorage {
 
     private BudgetStorage() {
