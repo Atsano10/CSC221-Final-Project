@@ -83,7 +83,7 @@ public final class AccountStorage {
      */
     public static boolean saveUser(String username, String hashedPassword,
             String question, String hashedAnswer) {
-        if (username == null || hashedPassword == null
+        if (username == null || username.isBlank() || hashedPassword == null
                 || question == null || hashedAnswer == null) {
             return false;
         }
@@ -111,7 +111,7 @@ public final class AccountStorage {
      * @author van Chukharev
      */
     public static boolean updatePassword(String username, String hashedPassword) {
-        if (username == null || hashedPassword == null) {
+        if (username == null || username.isBlank() || hashedPassword == null) {
             return false;
         }
         try {
@@ -142,7 +142,7 @@ public final class AccountStorage {
      */
     public static boolean updateQuestionAndAnswer(String username,
             String question, String hashedAnswer) {
-        if (username == null || question == null || hashedAnswer == null) {
+        if (username == null || username.isBlank() || question == null || hashedAnswer == null) {
             return false;
         }
         try {
@@ -170,7 +170,7 @@ public final class AccountStorage {
      * @author Ivan Chukharev
      */
     public static boolean deleteUser(String username) {
-        if (username == null) {
+        if (username == null || username.isBlank()) {
             return false;
         }
         try {
