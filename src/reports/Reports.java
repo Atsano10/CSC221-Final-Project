@@ -554,7 +554,7 @@ public final class Reports {
 		// as we do by months.
 		String[] expensesCategories = {
 			"Home", "Utilities", "Food", "Appearance", "Work", "Education",
-			"Transportation", "Entertainment", "Prof. Services", "Other"
+			"Transportation", "Entertainment", "Professional Services", "Other"
 		};
 		
 		String[] incomeCategories = {
@@ -642,6 +642,9 @@ public final class Reports {
 	 * 		   for the console.
 	 * @author Rehmil
 	 * @author Lhamu
+	 * 
+	 * @bug Incorrect amount printed for Prof. Services in expenses section for
+	 * 		category totals (PFM-161).
 	 */
 	private static String formatSummaryAnalysis(SummaryData data) {
 		long[] monthlyIncome = data.monthlyIncome();
@@ -768,7 +771,7 @@ public final class Reports {
         // Income categories --
         String categoryRowFormat = "| %-16s%" + MONEY_COLUMN_WIDTH + "s |%n";
         
-        report.append(summaryPadding).append("|INCOME                                |").append(newLine);
+        report.append(summaryPadding).append("|" + ANSI_BOLD +"INCOME"+ ANSI_RESET + "                                |").append(newLine);
 
         for (int i = 0; i < incomeCategories.length; i++) {
             report.append(summaryPadding).append(String.format(categoryRowFormat,
@@ -780,13 +783,22 @@ public final class Reports {
         report.append(summaryPadding).append("|--------------------------------------|").append(newLine);
 
         // Expense categories --
-        report.append(summaryPadding).append("|EXPENSES                              |").append(newLine);
+        report.append(summaryPadding).append("|" + ANSI_BOLD + "EXPENSES" + ANSI_RESET + "                              |").append(newLine);
         
         for (int i = 0; i < expensesCategories.length; i++) {
-            report.append(summaryPadding).append(String.format(categoryRowFormat,
+        	report.append(summaryPadding);
+        	if (expensesCategories[i] == "Professional Services") {
+        		report.append(String.format(categoryRowFormat,
+                        "Prof. Services",
+                        String.format("$%,d",
+                                Math.abs(expensesCategoryTotals[i]))));
+        	}
+        	else {
+        		report.append(String.format(categoryRowFormat,
                     expensesCategories[i],
                     String.format("$%,d",
-                            expensesCategoryTotals[i])));
+                    		Math.abs(expensesCategoryTotals[i]))));
+        	}
         }
 
         // Final balance --
