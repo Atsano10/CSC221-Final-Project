@@ -200,6 +200,8 @@ public final class AccountManager {
 	 * @param newPassword The new plaintext password to set.
 	 * @return True if password is successfully changed.
 	 * 
+	 * @bug Password was not able to be changed with all credential types (PFM-160)
+	 * 
 	 * @author Darren
 	 */
 	public static boolean changePassWithCurr(String username, String currentPass, String newPassword) {
