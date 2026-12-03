@@ -200,7 +200,7 @@ public class DataAudit {
             boolean isExcluded= false;
             for(String excludedCategory : exclusion)
             {
-                if(exlcudedCategory!=null && excludedCategory.equalsIgnoreCase(transaction.category()))
+                if(excludedCategory!=null && excludedCategory.equalsIgnoreCase(transaction.category()))
                 {
                     isExcluded= true;
                     break;
