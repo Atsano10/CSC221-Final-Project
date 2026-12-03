@@ -197,11 +197,23 @@ public class DataAudit {
 
         HashMap<String, List<BudgetTransaction>> byCategory = new HashMap<>();
         for (BudgetTransaction transaction : budgetFile.transactions()) {
-            if (exclusion.contains(transaction.category())) {
-                continue;
+            boolean isExcluded= false;
+            for(String excludedCategory : exclusion)
+            {
+                if(exlcudedCategory!=null && excludedCategory.equalsIgnoreCase(transaction.category()))
+                {
+                    isExcluded= true;
+                    break;
+                }
             }
-            String category = transaction.category();
-            if (!byCategory.containsKey(category)) {
+            if(isExcluded)
+            {
+                continue; 
+            }
+
+            String category= transaction.category();
+            if(!byCategory.containsKey(category))
+            {
                 byCategory.put(category, new ArrayList<>());
             }
             byCategory.get(category).add(transaction);
