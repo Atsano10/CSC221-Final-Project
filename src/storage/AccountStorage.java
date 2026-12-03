@@ -189,7 +189,10 @@ public final class AccountStorage {
      *
      * @return map of usernames to stored credentials; empty if the file does
      *         not exist yet
-     * @throws IOException if the file cannot be read or a record is malformed
+     * @throws IOException if the account file cannot be read,
+     *         contains invalid records, or contains duplicate usernames
+     * @bug Fixed duplicate usernames silently overwriting existing
+     *      account records.
      *
      * @author Ivan Chukharev
      */    
@@ -213,7 +216,11 @@ public final class AccountStorage {
             String password = decodeField(fields[1]);
             String question = decodeField(fields[2]);
             String answer = decodeField(fields[3]);
-            users.put(username, new StoredUser(password, question, answer));
+            
+            // Reject duplicate usernames.
+            if (users.putIfAbsent(username, new StoredUser(password, question, answer)) != null) {
+                throw new IOException("Duplicate username found in account file: " + username);
+            }
         }
         return users;
     }
