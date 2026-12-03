@@ -67,21 +67,19 @@ public final class AccountManager {
 	public static boolean registerUser(String username, String password, String question, String answer) {
 
 		// Validation loop from validation team.
-		String valUsername 	= AccountValidator.validateString(username);
-		String valPassword 	= AccountValidator.validateString(password);
-		String valQuestion 	= AccountValidator.validateString(question);
-		String valAnswer 	= AccountValidator.validateString(answer);
+		String valUsername = AccountValidator.validateString(username);
+		String valPassword = AccountValidator.validateString(password);
+		String valQuestion = AccountValidator.validateString(question);
+		String valAnswer = AccountValidator.validateString(answer);
 
 		String[] strParams = { valUsername, valPassword, valQuestion, valAnswer };
-		for (String param: strParams){
+		for (String param : strParams) {
 			if (param == null)
 				return false;
 		}
 
-		if (! (	AccountValidator.validateUserName(valUsername) 
-				&& 	AccountValidator.validatePassword(valPassword)
-				&& 	AccountValidator.validateQuestion(valQuestion)
-				&& 	AccountValidator.validateSecretAnswer(valAnswer)))	
+		if (!(AccountValidator.validateUserName(valUsername) && AccountValidator.validatePassword(valPassword)
+				&& AccountValidator.validateQuestion(valQuestion) && AccountValidator.validateSecretAnswer(valAnswer)))
 			return false;
 
 		// Verifies that this username does not exist yet.
@@ -119,24 +117,24 @@ public final class AccountManager {
 		// Subject to change depending on integration team's decisions.
 		String username = getCurrentUser();
 
-		String valUsername 	= AccountValidator.validateString(username);
-		String valPassword 	= AccountValidator.validateString(password);
-		String valAnswer 	= AccountValidator.validateString(securityAnswer);
+		String valUsername = AccountValidator.validateString(username);
+		String valPassword = AccountValidator.validateString(password);
+		String valAnswer = AccountValidator.validateString(securityAnswer);
 
 		String[] strParams = { valUsername, valPassword, valAnswer };
 
-		for (String param: strParams){
+		for (String param : strParams) {
 			if (param == null)
 				return false;
 		}
 		valAnswer = valAnswer.toLowerCase();
 
-		if (! (verifyIdentity(valUsername, valPassword, AuthType.PASSWORD)
-				&& 	verifyIdentity(valUsername, valAnswer, AuthType.SECURITY_ANSWER)))
+		if (!(verifyIdentity(valUsername, valPassword, AuthType.PASSWORD)
+				&& verifyIdentity(valUsername, valAnswer, AuthType.SECURITY_ANSWER)))
 			return false;
 
-		// Completes the consistent operation, 
-		// 	"rolling back" the deleted user info if the budget deletion fails.
+		// Completes the consistent operation,
+		// "rolling back" the deleted user info if the budget deletion fails.
 		AccountStorage.StoredUser user = AccountStorage.getUserInfo(valUsername);
 		if (user == null)
 			return false;
@@ -145,7 +143,7 @@ public final class AccountManager {
 			return false;
 
 		try {
-			if (!BudgetStorage.deleteAllBudgets(valUsername)){
+			if (!BudgetStorage.deleteAllBudgets(valUsername)) {
 				AccountStorage.saveUser(valUsername, user.hashedPassword(), user.question(), user.hashedAnswer());
 				return false;
 			}
@@ -195,36 +193,70 @@ public final class AccountManager {
 	}
 
 	/**
-	 * Changes a user's password after verifying their security answer.
+	 * Publicly allows password changes with the current password.
 	 * 
 	 * @param username    The username of the account.
-	 * @param answer      The plaintext security answer to verify identity.
+	 * @param currentPass The plaintext password of the account.
 	 * @param newPassword The new plaintext password to set.
+	 * @return True if password is successfully changed.
+	 * 
+	 * @author Darren
+	 */
+	public static boolean changePassWithCurr(String username, String currentPass, String newPassword) {
+		return changePassword(username, currentPass, newPassword, AuthType.PASSWORD);
+	}
+
+	/**
+	 * Publicly allows password changes with the security answer.
+	 * 
+	 * @param username    The username of the account.
+	 * @param answer      The plaintext security answer of the account.
+	 * @param newPassword The new plaintext password to set.
+	 * @return True if password is successfully changed.
+	 * 
+	 * @author Darren
+	 */
+	public static boolean changePassWithAns(String username, String answer, String newPassword) {
+		return changePassword(username, answer, newPassword, AuthType.SECURITY_ANSWER);
+	}
+
+	/**
+	 * Internally changes a user's password after verifying their authentication
+	 * type.
+	 * 
+	 * @param username    The username of the account.
+	 * @param credential  The plaintext security answer or password to verify
+	 *                    identity.
+	 * @param newPassword The new plaintext password to set.
+	 * @param authType    The type of authentication being used.
 	 * @return True if the password was successfully changed.
 	 * 
 	 * @author Darren
 	 */
-	public static boolean changePassword(String username, String answer, String newPassword) {
+	private static boolean changePassword(String username, String credential, String newPassword, AuthType authType) {
 
 		String validatedUser = AccountValidator.validateString(username);
-		String validatedAnswer = AccountValidator.validateString(answer);
+		String validatedCred = AccountValidator.validateString(credential);
 		String validatedPass = AccountValidator.validateString(newPassword);
 
-		if (validatedUser == null || validatedAnswer == null || validatedPass == null) {
+		if (validatedUser == null || validatedCred == null || validatedPass == null) {
 			return false;
 		}
-		validatedAnswer = validatedAnswer.toLowerCase();
+
+		if (authType == AuthType.SECURITY_ANSWER) {
+			validatedCred = validatedCred.toLowerCase();
+		}
 
 		if (!AccountValidator.validatePassword(validatedPass)) {
 			return false;
 		}
 
-		if (!verifyIdentity(validatedUser, validatedAnswer, AuthType.SECURITY_ANSWER)) {
+		if (!verifyIdentity(validatedUser, validatedCred, authType)) {
 			return false;
 		}
 
 		String hashedPass = hashPlaintext(validatedPass);
-		
+
 		return AccountStorage.updatePassword(validatedUser, hashedPass);
 	}
 
@@ -258,10 +290,10 @@ public final class AccountManager {
 			return false;
 		}
 
-	    if (!AccountValidator.validateQuestion(newQuestion)) {
-	        return false;
-	    }
-	    
+		if (!AccountValidator.validateQuestion(newQuestion)) {
+			return false;
+		}
+
 		if (!verifyIdentity(username, validatedPass, AuthType.PASSWORD)) {
 			return false;
 		}
@@ -405,10 +437,10 @@ public final class AccountManager {
 		}
 
 		String trimmedUsername = username.trim();
-		if(trimmedUsername.isEmpty()){
+		if (trimmedUsername.isEmpty()) {
 			return false;
 		}
-	
+
 		return AccountStorage.findUser(trimmedUsername);
 	}
 
@@ -445,7 +477,7 @@ public final class AccountManager {
 			storedHash = user.hashedAnswer();
 		}
 
-		if(storedHash == null){
+		if (storedHash == null) {
 			return false;
 		}
 		return comparePlaintextToHash(plaintext, storedHash);
