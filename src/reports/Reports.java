@@ -642,6 +642,9 @@ public final class Reports {
 	 * 		   for the console.
 	 * @author Rehmil
 	 * @author Lhamu
+	 * 
+	 * @bug Incorrect amount printed for Prof. Services in expenses section for
+	 * 		category totals (PFM-161).
 	 */
 	private static String formatSummaryAnalysis(SummaryData data) {
 		long[] monthlyIncome = data.monthlyIncome();
