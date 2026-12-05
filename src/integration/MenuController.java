@@ -672,40 +672,64 @@ class MenuController {
 	}
 
   /**
-    * Handles changing the current user's password.
-    *
-    * Prompts the user for the old password and verifies it against the stored password.
-    * If the old password matches, asks for a new password and a confirmation of the new password.
-    * Updates the stored password only if the new password and confirmation match.
-    * Prints success or error messages based on validation results.
-    *
-    * @author Junyu Chen
-    */
-	static void handleChangePassword() {
-		if (AccountManager.getCurrentUser() == null) {
-			System.err.println("\nError: No user logged in.\n");
-			return;
-		}
-		System.out.println("Answer your security question to confirm your identity: ");
-		System.out.println(AccountManager.getSecurityQuestion());
-		String answer = input.nextLine();
-		System.out.println("Enter your new password:");
-		String newPassword = input.nextLine();
-		System.out.println("Confirm your new password:");
-		String confirmPassword = input.nextLine();
+ * Handles changing the current user's password.
+ *
+ * Lets user choose to verify with current password or security answer.
+ * Calls AccountManager.changePassWithCurr or changePassWithAns accordingly.
+ *
+ * @author Junyu Chen
+ */
+static void handleChangePassword() {
+    String username = AccountManager.getCurrentUser();
+    if (username == null) {
+        System.err.println("\nError: No user logged in.\n");
+        return;
+    }
 
-		if (!newPassword.equals(confirmPassword)) {
-			System.err.println("\nNew password and confirmation do not match. Password change cancelled.\n");
-			return;
-		}
-		
-		boolean success = AccountManager.changePassword(AccountManager.getCurrentUser(), answer, newPassword);
-		if (success) {
-			System.out.println("\nPassword updated successfully!\n");
-		} else {
-			System.err.println("\nOne or more of your inputs was invalid. Password update failed.\n");
-		}
-	}
+    System.out.println("\nChoose verification method:");
+    System.out.println("1. Use current password");
+    System.out.println("2. Use security question answer");
+    int selection = getMenuSelection(2);
+
+    String credential;
+    boolean useSecurityAnswer = (selection == 2);
+
+    if (useSecurityAnswer) {
+        String question = AccountManager.getSecurityQuestion();
+        if (question == null) {
+            System.err.println("\nCannot retrieve security question.\n");
+            return;
+        }
+        System.out.println("Security question: " + question);
+        credential = input.nextLine();
+    } else {
+        System.out.println("Enter your current password:");
+        credential = input.nextLine();
+    }
+
+    System.out.println("Enter your new password:");
+    String newPassword = input.nextLine();
+    System.out.println("Confirm your new password:");
+    String confirmPassword = input.nextLine();
+
+    if (!newPassword.equals(confirmPassword)) {
+        System.err.println("\nNew password and confirmation do not match. Password change cancelled.\n");
+        return;
+    }
+
+    boolean success;
+    if (useSecurityAnswer) {
+        success = AccountManager.changePassWithAns(username, credential, newPassword);
+    } else {
+        success = AccountManager.changePassWithCurr(username, credential, newPassword);
+    }
+
+    if (success) {
+        System.out.println("\nPassword updated successfully!\n");
+    } else {
+        System.err.println("\nPassword update failed. Check your credential or new password rules.\n");
+    }
+}
 
   /**
     * Handles the deletion of the currently logged in account.
