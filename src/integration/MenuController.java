@@ -62,17 +62,21 @@ class MenuController {
 	*/
 	static void displayMainMenu() throws IOException {
 		if (AccountManager.getCurrentUser() == null) {
-			System.out.println("1. Register");
-			System.out.println("2. Login");
-			System.out.println("3. Help");
-			System.out.println("4. Exit");
+			System.out.println("------------------");
+			System.out.println("1| Register");
+			System.out.println("2| Login");
+			System.out.println("3| Help");
+			System.out.println("4| Exit");
+			System.out.println("------------------");
 			doMenuAction(getMenuSelection(4));
 		} else {
-			System.out.println("\n1. Budget actions");
-			System.out.println("2. Options");
-			System.out.println("3. Help");
-			System.out.println("4. Logout");
-			System.out.println("5. Exit");
+			System.out.println("\n------------------");
+			System.out.println("1| Budget actions");
+			System.out.println("2| Options");
+			System.out.println("3| Help");
+			System.out.println("4| Logout");
+			System.out.println("5| Exit");
+			System.out.println("------------------");
 			doMenuAction(getMenuSelection(5));
 		} 
 	}
@@ -174,9 +178,11 @@ class MenuController {
 			String question = null;
 			String answer = null;
 		
-			System.out.println("\nYour username must have no spaces.");
+		    System.out.println("\n------------------");
+			System.out.println("Your username must have no spaces.");
 			System.out.println("Your username must be no less than 3 characters.");
-			System.out.println("Your username must be no more than 20 characters.\n");
+			System.out.println("Your username must be no more than 20 characters.");
+		    System.out.println("------------------\n");
 
 			while (true) {
 				System.out.println("Choose a username: ");
@@ -190,10 +196,12 @@ class MenuController {
 					continue;
 				} break;
 			}
-			
-			System.out.println("\nYour password must be no less than 8 characters.");
+
+		    System.out.println("\n------------------");
+			System.out.println("Your password must be no less than 8 characters.");
 			System.out.println("Your password must contain one number.");
-			System.out.println("Your password must contain one letter.\n");
+			System.out.println("Your password must contain one letter.");
+		    System.out.println("------------------\n");
 			
 			while (true) {
 				System.out.println("Choose a password: ");
@@ -213,8 +221,10 @@ class MenuController {
 				} break;
 			}
 
-			System.out.println("\nYour question must be no less than 5 characters.\n");
-			
+		    System.out.println("\n------------------");
+			System.out.println("Your question must be no less than 5 characters.");
+			System.out.println("------------------\n");
+		
 			while (true) {	
 				System.out.println("Pick a secret question: ");
 				question = input.nextLine();
@@ -224,8 +234,10 @@ class MenuController {
 					continue;
 				} break;
 			}
-			
-			System.out.println("\nYour answer must be no less than 2 characters.\n");
+		
+			System.out.println("\n------------------");
+			System.out.println("Your answer must be no less than 2 characters.");
+		    System.out.println("------------------\n");
 			
 			while (true) {
 				System.out.println("Enter the answer for your secret question: ");
@@ -283,9 +295,11 @@ class MenuController {
 	* @author Bilal Ansar
 	*/
 	static void handleOptions() {
-		System.out.println("1. Change password");
-		System.out.println("2. Delete account");
-		System.out.println("3. Go back");
+		System.out.println("------------------");
+		System.out.println("1| Change password");
+		System.out.println("2| Delete account");
+		System.out.println("3| Go back");
+		System.out.println("------------------");
 
 		int selection = getMenuSelection(3);
 
@@ -304,6 +318,7 @@ class MenuController {
 	* @author Junyu Chen
 	*/
 	static void handleLogin() {
+		System.out.println("------------------");
 		System.out.println("Enter username: ");
 		String username = input.nextLine();
 
@@ -313,6 +328,7 @@ class MenuController {
 		}
 		
 		System.out.println("Enter password: ");
+		System.out.println("------------------");
 		String password = input.nextLine();
 
 		if (!AccountManager.signIn(username, password)) {
@@ -335,11 +351,13 @@ class MenuController {
 	* @author Bilal Ansar
 	*/
 	static void handleBudgetActions() throws IOException {
-		System.out.println("\n1. Upload a budget file");
-		System.out.println("2. Generate a report");
-		System.out.println("3. Generate an audit");
-		System.out.println("4. Delete a budget");
-		System.out.println("5. Go back");
+		System.out.println("\n------------------");
+		System.out.println("1| Upload a budget file");
+		System.out.println("2| Generate a report");
+		System.out.println("3| Generate an audit");
+		System.out.println("4| Delete a budget");
+		System.out.println("5| Go back");
+		System.out.println("------------------");
 		
 		int selection = getMenuSelection(5);
 		
@@ -371,10 +389,12 @@ class MenuController {
                     System.err.println("\nYou have not uploaded any budgets.\n");
                     return -1;
             }
-            System.out.println("\nYour budgets:");
+		    System.out.println("\n------------------");
+            System.out.println("Your budgets:");
             for (int i = 0; i < years.size(); i++) {
-                    System.out.println((i + 1) + ". " + years.get(i));
+                    System.out.println((i + 1) + "| " + years.get(i));
             }
+		    System.out.println("------------------");
             int selection = getMenuSelection(years.size());
             return years.get(selection - 1);
     }
@@ -410,8 +430,10 @@ class MenuController {
 	 * @bug Uploading a year that already existed did nothing but still said the upload succeeded (PFM-117).
      */
 	static void handleReadFile() throws IOException {
-		
-		System.out.println("\nEnter you budget file's name:");
+
+		System.out.println("\n------------------");
+		System.out.println("Enter you budget file's name:");
+		System.out.println("------------------");
 		String path = promptForFilePath();
 
 		// Stop if the path is not valid.
@@ -626,8 +648,8 @@ class MenuController {
 		System.out.println("Would you like to view your report or save it to a file?");
 		System.out.println("Note: The file you want to write to must already exist.\n");
 		
-		System.out.println("1. View it here");
-		System.out.println("2. Save it to a file");
+		System.out.println("1| View it here");
+		System.out.println("2| Save it to a file");
 		
 		int selection = getMenuSelection(2);
 		
@@ -687,8 +709,8 @@ static void handleChangePassword() {
     }
 
     System.out.println("\nChoose verification method:");
-    System.out.println("1. Use current password");
-    System.out.println("2. Use security question answer");
+    System.out.println("1| Use current password");
+    System.out.println("2| Use security question answer");
     int selection = getMenuSelection(2);
 
     String credential;
