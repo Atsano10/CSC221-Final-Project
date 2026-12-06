@@ -206,6 +206,7 @@ public final class Reports {
    			.append(ANSI_RESET).append(newline);
 
    		report.append(String.format("%" + ((width + title.length()) / 2) + "s%n", subtitle));
+	}
 
     /**
      * Exports monthly/annual and category CSV reports using one calculation.
