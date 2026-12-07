@@ -1,6 +1,9 @@
 package storage;
 
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -9,10 +12,11 @@ import java.util.Set;
  * @param date transaction date
  * @param category approved income or expense category
  * @param amount whole-dollar amount; income is positive and expenses are negative
- *
- * @author Nishat Salsabeel                       
+ * @author Ivan Chukharev                       
  */
 public record BudgetTransaction(LocalDate date, String category, int amount) {
+
+    private static final String OTHER_CATEGORY = "Other";
 
     private static final Set<String> INCOME_CATEGORIES =
             Set.of("Compensation", "Allowance", "Investments");
@@ -21,14 +25,21 @@ public record BudgetTransaction(LocalDate date, String category, int amount) {
             Set.of("Home", "Utilities", "Food", "Appearance", "Work",
                     "Education", "Transportation", "Entertainment",
                     "Professional Services");
-
+    
+    /** Maps lowercase category names to their standard spelling. 
+    * @ Nishat Salsabeel
+    */
+    private static final Map<String, String> CATEGORY_LOOKUP = buildCategoryLookup();
+    
     /**
      * Creates a transaction after checking its basic data.
+     *
      *
      * "Other" may be either income or expense, so its sign is not restricted
      * by category. All other categories have a required sign.
      *
      * @author Ivan Chukharev
+     * @ Nishat Salsabeel
      */
     public BudgetTransaction {
         if (date == null) {
