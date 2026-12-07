@@ -68,6 +68,9 @@ public final class AccountValidator {
  	 * @return True if the username is valid, otherwise false.
  	 * Returns false if the username is null.
 	 *
+	 * @bug Registration accepted reserved Windows device names such as nul, and
+     * the first upload then crashed with NoSuchFileException (PFM-175).
+	 * 
 	 * @author Mohammed Islam
 	 */
 	public static boolean validateUserName(String userName) {
