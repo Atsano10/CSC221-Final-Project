@@ -63,19 +63,19 @@ class MenuController {
 	static void displayMainMenu() throws IOException {
 		if (AccountManager.getCurrentUser() == null) {
 			System.out.println("------------------");
-			System.out.println("1| Register");
-			System.out.println("2| Login");
-			System.out.println("3| Help");
-			System.out.println("4| Exit");
+			System.out.println("1 | Register");
+			System.out.println("2 | Login");
+			System.out.println("3 | Help");
+			System.out.println("4 | Exit");
 			System.out.println("------------------");
 			doMenuAction(getMenuSelection(4));
 		} else {
 			System.out.println("\n------------------");
-			System.out.println("1| Budget actions");
-			System.out.println("2| Options");
-			System.out.println("3| Help");
-			System.out.println("4| Logout");
-			System.out.println("5| Exit");
+			System.out.println("1 | Budget actions");
+			System.out.println("2 | Options");
+			System.out.println("3 | Help");
+			System.out.println("4 | Logout");
+			System.out.println("5 | Exit");
 			System.out.println("------------------");
 			doMenuAction(getMenuSelection(5));
 		} 
@@ -296,9 +296,9 @@ class MenuController {
 	*/
 	static void handleOptions() {
 		System.out.println("------------------");
-		System.out.println("1| Change password");
-		System.out.println("2| Delete account");
-		System.out.println("3| Go back");
+		System.out.println("1 | Change password");
+		System.out.println("2 | Delete account");
+		System.out.println("3 | Go back");
 		System.out.println("------------------");
 
 		int selection = getMenuSelection(3);
@@ -352,11 +352,11 @@ class MenuController {
 	*/
 	static void handleBudgetActions() throws IOException {
 		System.out.println("\n------------------");
-		System.out.println("1| Upload a budget file");
-		System.out.println("2| Generate a report");
-		System.out.println("3| Generate an audit");
-		System.out.println("4| Delete a budget");
-		System.out.println("5| Go back");
+		System.out.println("1 | Upload a budget file");
+		System.out.println("2 | Generate a report");
+		System.out.println("3 | Generate an audit");
+		System.out.println("4 | Delete a budget");
+		System.out.println("5 | Go back");
 		System.out.println("------------------");
 		
 		int selection = getMenuSelection(5);
@@ -648,8 +648,8 @@ class MenuController {
 		System.out.println("Would you like to view your report or save it to a file?");
 		System.out.println("Note: The file you want to write to must already exist.\n");
 		
-		System.out.println("1| View it here");
-		System.out.println("2| Save it to a file");
+		System.out.println("1 | View it here");
+		System.out.println("2 | Save it to a file");
 		
 		int selection = getMenuSelection(2);
 		
@@ -709,8 +709,8 @@ static void handleChangePassword() {
     }
 
     System.out.println("\nChoose verification method:");
-    System.out.println("1| Use current password");
-    System.out.println("2| Use security question answer");
+    System.out.println("1 | Use current password");
+    System.out.println("2 | Use security question answer");
     int selection = getMenuSelection(2);
 
     String credential;
