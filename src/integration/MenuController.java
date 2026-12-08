@@ -669,7 +669,7 @@ class MenuController {
 		Budget budgetToLoad = BudgetStorage.getBudget(AccountManager.getCurrentUser(), targetYear);
 		
 		if (budgetToLoad == null) {
-			System.err.println("\nThe budget for the year " + targetYear + " could not loaded.\n");
+			System.err.println("\nThe budget for the year " + targetYear + " could not be loaded.\n");
 			return;
 		}
 		
