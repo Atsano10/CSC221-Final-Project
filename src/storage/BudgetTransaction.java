@@ -14,8 +14,10 @@ import java.util.Set;
  * @param amount whole-dollar amount; income is positive and expenses are negative
  *
  * @author Ivan Chukharev                      
- */1
+ */
 public record BudgetTransaction(LocalDate date, String category, int amount) {
+
+    private static final String OTHER_CATEGORY = "Other";
 
     private static final Set<String> INCOME_CATEGORIES =
             Set.of("Compensation", "Allowance", "Investments");
