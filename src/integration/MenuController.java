@@ -662,7 +662,6 @@ class MenuController {
 		// Picks from guranteed years.
 		int targetYear = selectBudgetYear(); 
 		if (targetYear == -1) {
-			System.err.println("\nThe budget could not be loaded.\n");
 			return;
 		}
 
@@ -732,7 +731,6 @@ class MenuController {
    *
    * Lets user choose to verify with current password or security answer.
    * Calls AccountManager.changePassWithCurr or changePassWithAns accordingly.
-   * @bug There was no way to reset a forgotten password (PFM-183).
    * @author Junyu Chen
    */
 	static void handleChangePassword() {
