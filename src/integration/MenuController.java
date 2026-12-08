@@ -47,7 +47,7 @@ class MenuController {
 	* @author Apostolos Tsano
 	*/
 	public static void main(String[] args)throws IOException{
-		System.out.println("Welcome to Personal Finance Manager!\n");
+		System.out.println("Welcome to Personal Finance Manager!");
 		
 		while (true) {
 			displayMainMenu();
@@ -71,13 +71,13 @@ class MenuController {
 			System.out.println("------------------");
 			doMenuAction(getMenuSelection(4));
 		} else {
-			System.out.println("\n------------------");
+			System.out.println("--------------------");
 			System.out.println("1 | Budget actions");
 			System.out.println("2 | Options");
 			System.out.println("3 | Help");
 			System.out.println("4 | Logout");
 			System.out.println("5 | Exit");
-			System.out.println("------------------");
+			System.out.println("--------------------");
 			doMenuAction(getMenuSelection(5));
 		} 
 	}
@@ -93,7 +93,7 @@ class MenuController {
 	static int getMenuSelection(int choices) {
 		int selection = 0;
 		
-		System.out.println("\nSelect: ");
+		System.out.println("Select: ");
 	
 		while (true) {
 			try {
@@ -169,6 +169,7 @@ class MenuController {
     * Calls this function if the user selects register. This method takes input from the user 
     * for username, password, security question, and answer. Then it passes these as parameters 
     * to the registerUser method from the AccountManager class.
+    * @bug Registering a taken username with spaces around it showed an unknown error (PFM-193).
     *
     * @author Bilal Ansar
     */
@@ -179,15 +180,15 @@ class MenuController {
 			String question = null;
 			String answer = null;
 		
-		    System.out.println("\n------------------");
+		    System.out.println("--------------------------------------------------");
 			System.out.println("Your username must have no spaces.");
 			System.out.println("Your username must be no less than 3 characters.");
 			System.out.println("Your username must be no more than 20 characters.");
-		    System.out.println("------------------\n");
+		    System.out.println("--------------------------------------------------");
 
 			while (true) {
 				System.out.println("Choose a username: ");
-				username = input.nextLine();
+				username = input.nextLine().trim();
 
 				if (!AccountValidator.validateUserName(username)) {
 					System.err.println("\nInvalid username. Try again.\n");
@@ -198,11 +199,11 @@ class MenuController {
 				} break;
 			}
 
-		    System.out.println("\n------------------");
+		    System.out.println("-------------------------------------------------");
 			System.out.println("Your password must be no less than 8 characters.");
 			System.out.println("Your password must contain one number.");
 			System.out.println("Your password must contain one letter.");
-		    System.out.println("------------------\n");
+		    System.out.println("-------------------------------------------------");
 			
 			while (true) {
 				System.out.println("Choose a password: ");
@@ -222,9 +223,9 @@ class MenuController {
 				} break;
 			}
 
-		    System.out.println("\n------------------");
+		    System.out.println("-------------------------------------------------");
 			System.out.println("Your question must be no less than 5 characters.");
-			System.out.println("------------------\n");
+		    System.out.println("-------------------------------------------------");
 		
 			while (true) {	
 				System.out.println("Pick a secret question: ");
@@ -236,9 +237,9 @@ class MenuController {
 				} break;
 			}
 		
-			System.out.println("\n------------------");
+			System.out.println("-----------------------------------------------");
 			System.out.println("Your answer must be no less than 2 characters.");
-		    System.out.println("------------------\n");
+			System.out.println("-----------------------------------------------");
 			
 			while (true) {
 				System.out.println("Enter the answer for your secret question: ");
@@ -296,11 +297,11 @@ class MenuController {
 	* @author Bilal Ansar
 	*/
 	static void handleOptions() {
-		System.out.println("------------------");
+		System.out.println("--------------------");
 		System.out.println("1 | Change password");
 		System.out.println("2 | Delete account");
 		System.out.println("3 | Go back");
-		System.out.println("------------------");
+		System.out.println("--------------------");
 
 		int selection = getMenuSelection(3);
 
@@ -319,17 +320,19 @@ class MenuController {
 	* @author Junyu Chen
 	*/
 	static void handleLogin() {
-		System.out.println("------------------");
+		System.out.println("----------------");
 		System.out.println("Enter username: ");
-		String username = input.nextLine();
+		System.out.println("----------------");
+		String username = input.nextLine().trim();
 
-		if (!AccountStorage.findUser(username.trim())) {
+		if (!AccountStorage.findUser(username)) {
 			System.err.println("\nThere is no account with the specified username.\n");
 			return;
 		}
 		
+		System.out.println("----------------");
 		System.out.println("Enter password: ");
-		System.out.println("------------------");
+		System.out.println("----------------");
 		String password = input.nextLine();
 
 		if (!AccountManager.signIn(username, password)) {
@@ -352,13 +355,13 @@ class MenuController {
 	* @author Bilal Ansar
 	*/
 	static void handleBudgetActions() throws IOException {
-		System.out.println("\n------------------");
+		System.out.println("\n-------------------------");
 		System.out.println("1 | Upload a budget file");
 		System.out.println("2 | Generate a report");
 		System.out.println("3 | Generate an audit");
 		System.out.println("4 | Delete a budget");
 		System.out.println("5 | Go back");
-		System.out.println("------------------");
+		System.out.println("-------------------------");
 		
 		int selection = getMenuSelection(5);
 		
@@ -429,12 +432,16 @@ class MenuController {
 	 * @bug Upload crashed with NumberFormatException when an amount had a space before or after it (PFM-104).
 	 * @bug Upload crashed with ArrayIndexOutOfBoundsException when a row had less than three columns (PFM-105).
 	 * @bug Uploading a year that already existed did nothing but still said the upload succeeded (PFM-117).
+	 * @bug Upload accepted a row with an extra comma at the end (PFM-185).
+	 * @bug Blank lines at the end of a CSV were reported as bad rows (PFM-187).
      */
 	static void handleReadFile() throws IOException {
+		
+		String skipRowPrompt = "Typing 'yes' will skip this row and continue.\nTyping 'no' will abandon the file read.";
 
-		System.out.println("\n------------------");
-		System.out.println("Enter you budget file's name:");
-		System.out.println("------------------");
+		System.out.println("-------------------------------");
+		System.out.println("Enter your budget file's name:");
+		System.out.println("-------------------------------");
 		String path = promptForFilePath();
 
 		// Stop if the path is not valid.
@@ -458,6 +465,9 @@ class MenuController {
 		
 		try (BufferedReader br = Files.newBufferedReader(file)) {
 			
+			System.out.println("\nFile successfully found!");
+			System.out.println("Reading file...\n");
+			
 			header = readNonBlankLine(br);
 			
 			if (!CsvValidator.validateHeader(header)) {
@@ -474,11 +484,15 @@ class MenuController {
 			readNonBlankLine(br);
 			
 			while ((line = br.readLine()) != null) {
+				
+			if (line.isBlank()) {
+				continue;
+			}
 
 			// Trims everything into different parts noted by commas.
-			String[] parts = line.split(",");
+			String[] parts = line.split(",",-1);
 				
-			for (int i = 0; i < parts.length; i++){
+			for (int i = 0; i < parts.length; i++) {
 				parts[i] = parts[i].trim();
 			}
 
@@ -486,7 +500,9 @@ class MenuController {
 			if (parts.length != 3) {
 				System.err.println("\nThe row format is invalid at: " + line);
 				System.out.println("\nWould you like to skip this row and continue?\n");
-				System.out.println("Typing 'yes' will skip this row and continue.\nTyping 'no' will abandon the file read.\n");
+				System.out.println(("-").repeat(46));
+				System.out.println(skipRowPrompt);
+				System.out.println(("-").repeat(46));
 				if (!isYes()) { 
 					System.out.println("\nThe file read was abandoned.\n");
 					return; 
@@ -497,7 +513,9 @@ class MenuController {
 			if (!CsvValidator.validateDate(parts[0])) {
 				System.err.println("\nThe date is invalid at: " + line);
 				System.out.println("\nWould you like to skip this row and continue?\n");
-				System.out.println("Typing 'yes' will skip this row and continue.\nTyping 'no' will abandon the file read.\n");
+				System.out.println(("-").repeat(46));
+				System.out.println(skipRowPrompt);
+				System.out.println(("-").repeat(46));
 				if (!isYes()) { 
 					System.out.println("\nThe file read was abandoned.\n");
 					return; 
@@ -511,7 +529,9 @@ class MenuController {
 			if (!InputValidator.validateYear(tempDate[2])) {
 				System.err.println("\nThe year is invalid at: " + line);
 				System.out.println("\nWould you like to skip this row and continue?\n");
-				System.out.println("Typing 'yes' will skip this row and continue.\nTyping 'no' will abandon the file read.\n");
+				System.out.println(("-").repeat(46));
+				System.out.println(skipRowPrompt);
+				System.out.println(("-").repeat(46));
 				if (!isYes()) { 
 					System.out.println("\nThe file read was abandoned.\n");
 					return; 
@@ -522,7 +542,9 @@ class MenuController {
 			if (!CsvValidator.validateCategory(parts[1])) {
 				System.err.println("\nThe category is invalid at: " + line);
 				System.out.println("\nWould you like to skip this row and continue?\n");
-				System.out.println("Typing 'yes' will skip this row and continue.\nTyping 'no' will abandon the file read.\n");
+				System.out.println(("-").repeat(46));
+				System.out.println(skipRowPrompt);
+				System.out.println(("-").repeat(46));
 				if (!isYes()) { 
 					System.out.println("\nThe file read was abandoned.\n");
 					return; 
@@ -533,7 +555,9 @@ class MenuController {
 			if (!CsvValidator.validateAmount(parts[2], parts[1])) {
 				System.err.println("\nThe amount is invalid at: " + line);
 				System.out.println("\nWould you like to skip this row and continue?\n");
-				System.out.println("Typing 'yes' will skip this row and continue.\nTyping 'no' will abandon the file read.\n");
+				System.out.println(("-").repeat(46));
+				System.out.println(skipRowPrompt);
+				System.out.println(("-").repeat(46));
 				if (!isYes()) { 
 					System.out.println("\nThe file read was abandoned.\n");
 					return; 
@@ -563,7 +587,9 @@ class MenuController {
 			if (BudgetStorage.budgetExists(AccountManager.getCurrentUser(), year) && count == 1) {
 				System.err.println("\nA budget already exists with the year " + year + ".");
 				System.out.println("\nWould you like to overwrite the previously saved budget?\n");
-				System.out.println("Typing 'yes' will overwrite the old budget with the new one.\nTyping 'no' will abandon the file read.\n");
+				System.out.println(("-").repeat(60));
+				System.out.println("Typing 'yes' will overwrite the old budget with the new one.\nTyping 'no' will abandon the file read.");
+				System.out.println(("-").repeat(60));
 				if (!isYes()) { 
 					System.out.println("\nThe file read was abandoned.\n");
 					return; 
@@ -636,14 +662,13 @@ class MenuController {
 		// Picks from guranteed years.
 		int targetYear = selectBudgetYear(); 
 		if (targetYear == -1) {
-			System.err.println("\nThe budget could not loaded.\n");
 			return;
 		}
 
 		Budget budgetToLoad = BudgetStorage.getBudget(AccountManager.getCurrentUser(), targetYear);
 		
 		if (budgetToLoad == null) {
-			System.err.println("\nThe budget for the year " + targetYear + " could not loaded.\n");
+			System.err.println("\nThe budget for the year " + targetYear + " could not be loaded.\n");
 			return;
 		}
 		
@@ -701,65 +726,66 @@ class MenuController {
 		}
 	}
 
-  /**
- * Handles changing the current user's password.
- *
- * Lets user choose to verify with current password or security answer.
- * Calls AccountManager.changePassWithCurr or changePassWithAns accordingly.
- *
- * @author Junyu Chen
- */
-static void handleChangePassword() {
-    String username = AccountManager.getCurrentUser();
-    if (username == null) {
-        System.err.println("\nError: No user logged in.\n");
-        return;
-    }
+ /**
+   * Handles changing the current user's password.
+   *
+   * Lets user choose to verify with current password or security answer.
+   * Calls AccountManager.changePassWithCurr or changePassWithAns accordingly.
+   * @author Junyu Chen
+   */
+	static void handleChangePassword() {
+		String username = AccountManager.getCurrentUser();
+		if (username == null) {
+			System.err.println("\nError: No user logged in.\n");
+			return;
+		}
 
-    System.out.println("\nChoose verification method:");
-    System.out.println("1 | Use current password");
-    System.out.println("2 | Use security question answer");
-    int selection = getMenuSelection(2);
+		System.out.println("\nChoose verification method:");
+		System.out.println("---------------------------------");
+		System.out.println("1 | Use current password");
+		System.out.println("2 | Use security question answer");
+		System.out.println("---------------------------------");
+		int selection = getMenuSelection(2);
 
-    String credential;
-    boolean useSecurityAnswer = (selection == 2);
+		String credential;
+		boolean useSecurityAnswer = (selection == 2);
 
-    if (useSecurityAnswer) {
-        String question = AccountManager.getSecurityQuestion();
-        if (question == null) {
-            System.err.println("\nCannot retrieve security question.\n");
-            return;
-        }
-        System.out.println("Security question: " + question);
-        credential = input.nextLine();
-    } else {
-        System.out.println("Enter your current password:");
-        credential = input.nextLine();
-    }
+		if (useSecurityAnswer) {
+			String question = AccountManager.getSecurityQuestion();
+			if (question == null) {
+				System.err.println("\nCannot retrieve security question.\n");
+				return;
+			}
+			System.out.println(question);
+			credential = input.nextLine();
+		} else {
+			System.out.println("Enter your current password:");
+			credential = input.nextLine();
+		}
 
-    System.out.println("Enter your new password:");
-    String newPassword = input.nextLine();
-    System.out.println("Confirm your new password:");
-    String confirmPassword = input.nextLine();
+		System.out.println("Enter your new password:");
+		String newPassword = input.nextLine();
+		System.out.println("Confirm your new password:");
+		String confirmPassword = input.nextLine();
 
-    if (!newPassword.equals(confirmPassword)) {
-        System.err.println("\nNew password and confirmation do not match. Password change cancelled.\n");
-        return;
-    }
+		if (!newPassword.equals(confirmPassword)) {
+			System.err.println("\nNew password and confirmation do not match. Password change cancelled.\n");
+			return;
+		}
 
-    boolean success;
-    if (useSecurityAnswer) {
-        success = AccountManager.changePassWithAns(username, credential, newPassword);
-    } else {
-        success = AccountManager.changePassWithCurr(username, credential, newPassword);
-    }
+		boolean success;
+		if (useSecurityAnswer) {
+			success = AccountManager.changePassWithAns(username, credential, newPassword);
+		} else {
+			success = AccountManager.changePassWithCurr(username, credential, newPassword);
+		}
 
-    if (success) {
-        System.out.println("\nPassword updated successfully!\n");
-    } else {
-        System.err.println("\nPassword update failed. Check your credential or new password rules.\n");
-    }
-}
+		if (success) {
+			System.out.println("\nPassword updated successfully!\n");
+		} else {
+			System.err.println("\nPassword update failed. Check your credential or new password rules.\n");
+		}
+	}
 
   /**
     * Handles the deletion of the currently logged in account.
