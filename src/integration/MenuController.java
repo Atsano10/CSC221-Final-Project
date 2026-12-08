@@ -1,4 +1,5 @@
 package integration;
+
 import java.util.Scanner;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -634,16 +635,17 @@ class MenuController {
 	static void handleLoadYear() {
 		// Picks from guranteed years.
 		int targetYear = selectBudgetYear(); 
-		if (targetYear == -1){
+		if (targetYear == -1) {
+			System.err.println("\nThe budget could not loaded.\n");
 			return;
 		}
 
 		Budget budgetToLoad = BudgetStorage.getBudget(AccountManager.getCurrentUser(), targetYear);
-		if (budgetToLoad == null){
-			System.err.println("\nThe budget for the year " + targetYear + " could not load.\n");
+		
+		if (budgetToLoad == null) {
+			System.err.println("\nThe budget for the year " + targetYear + " could not loaded.\n");
 			return;
 		}
-		String report = Reports.formatSummaryAnalysis(budgetToLoad);
 		
 		System.out.println("Would you like to view your report or save it to a file?");
 		System.out.println("Note: The file you want to write to must already exist.\n");
@@ -656,14 +658,20 @@ class MenuController {
 		switch (selection) {
 			case 1: 
 				System.out.println("\nHere is your report: \n");
-				Reports.displayReport(report);
+				Reports.displayReport(Reports.formatSummaryAnalysis(budgetToLoad));
 				break;
 			case 2:
 				System.out.println("Enter the name of the file you want to export to: ");
 				String path = promptForFilePath();
-				Reports.exportReport(report, path);
+				
+				if (path == "") {
+					System.err.println("\nThe specified file does not exist.\n");
+					return;
+				}
+				
+				Reports.exportReport(Reports.formatExportReport((budgetToLoad), path), path);
 				break;
-			}
+		} return;
 	}
 
   /**

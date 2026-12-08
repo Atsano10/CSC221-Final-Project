@@ -10,6 +10,7 @@ import storage.Budget;
 import storage.BudgetTransaction;
 import dataaudit.DataAudit.AuditFinding;
 import dataaudit.DataAudit.FindingType;
+import java.util.Locale;
 
 /**
  * Formats reports to console or files so that everything is readable.
@@ -169,7 +170,30 @@ public final class Reports {
         exportReport(formatCategoryCsv(data), categoryFileName);
     }
 
-    
+	/**	
+	 * Generates an annual summary analysis report for file export
+	 * based on the output file extension. 
+	 * 
+	 * .txt files will preserve the report layout without ANSI formatting codes 
+	 *  Remove the ANSI color and formatting codes while keeping the original 
+	 *  report layout.  
+	 * 
+	 * @param budget The annual budget being analyzed 
+	 * @param fileName The name of the output file. 
+	 * @return A formatted report without ANSI escape 
+	 * @author Chime
+	 * 
+	 * @bug Exported report files contained visible ANSI formatting codes, 
+	 * console-formatted text instead of comma-separated values (PFM-123)
+     */
+	
+	public static String formatExportReport(Budget budget, String fileName) {
+	
+	// Finds ANSI codes that start with an escape character,
+	// followed by an opening bracket, numbers or semicolons, and 'm'.
+	 
+	return formatSummaryAnalysis(budget).replaceAll("\u001B\\[[0-9;]*m", "");
+	}
 	
     /**
    	 * Generates a report that describes all the validation
@@ -185,6 +209,7 @@ public final class Reports {
      * @return A formatted validation report.
      * @author Chime
      */
+
    	public static String formatValidationReport(List<String> validationErrors) {
    		// Create a StringBuilder to construct the report
    		StringBuilder report = new StringBuilder();
@@ -881,6 +906,4 @@ public final class Reports {
 
         return csv.toString();
     }
-
-
 }
