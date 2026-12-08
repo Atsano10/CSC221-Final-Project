@@ -145,6 +145,7 @@ class MenuController {
 	*
 	* @return The file path which is set by the user.
 	* @bug A file with wrapped with quotes around it would crash with InvalidPathException (PFM-144).
+	* @bug A path wrapped in two pairs of quotes crashes the upload. (PFM-191).
 	* 
 	* @author Apostolos Tsano
     */
@@ -152,8 +153,8 @@ class MenuController {
 
 		String path = input.nextLine().trim();
 		
-		// Checks if the file has atleast two characters because checking for " ".
-		if (path.length() >= 2 && path.startsWith("\"") && path.endsWith("\"")){
+		// Removes every pair of quotes to make sure the path is the same as the one returned.
+		while (path.length() >= 2 && path.startsWith("\"") && path.endsWith("\"")){
 			path = path.substring(1, path.length()-1).trim(); // Trims the start and end.
 		}
 		
@@ -434,6 +435,7 @@ class MenuController {
 	 * @bug Uploading a year that already existed did nothing but still said the upload succeeded (PFM-117).
 	 * @bug Upload accepted a row with an extra comma at the end (PFM-185).
 	 * @bug Blank lines at the end of a CSV were reported as bad rows (PFM-187).
+	 * @bug Upload accepted a file whose name was not YYYY.csv or did not match the year of its dates (PFM-186).
      */
 	static void handleReadFile() throws IOException {
 		
@@ -450,6 +452,12 @@ class MenuController {
 		}
 		
 		Path file = Path.of(path);
+		String fileName = file.getFileName().toString();
+		if (!fileName.matches("\\d{4}\\.csv")){
+			System.err.println("\nThe file name must be in the correct form, YYYY.csv\n");
+			return;
+		}
+		String fileYear = fileName.substring(0,4);
 		String line;
 		String header = null;
 		String category = null;
@@ -573,6 +581,11 @@ class MenuController {
 			if (count == 0) { 
 				firstRowYear = tempDate[2];
 				count++;
+				if(!firstRowYear.equals(fileYear)){ // This is so a wrongly named file stops before doing unnecessary checks.
+					System.err.println("\nThe file name says " + fileYear + " but the dates in the file are from " 
+					+ firstRowYear + ". The name must match the year of the dates.\n");
+                    return;
+				}
 			// File read is abandoned if the year in the second row does not match the year in the first.
 			} else { 
 				if (!firstRowYear.equals(tempDate[2])) { 
@@ -654,6 +667,8 @@ class MenuController {
     * Asks the user to pick from their list of saved budgets.
 	* 
 	* Then builds a report for the year selected, and tells the user if it could not be loaded.
+	*  
+	* @bug Exporting a report only worked when the file arleady existed (PFM-184).
     *
     * @author Bilal Ansar
 	* @author Apostolos Tsano
@@ -672,8 +687,7 @@ class MenuController {
 			return;
 		}
 		
-		System.out.println("Would you like to view your report or save it to a file?");
-		System.out.println("Note: The file you want to write to must already exist.\n");
+		System.out.println("Would you like to view your report or save it to a file?\n");
 		
 		System.out.println("1 | View it here");
 		System.out.println("2 | Save it to a file");
@@ -686,15 +700,8 @@ class MenuController {
 				Reports.displayReport(Reports.formatSummaryAnalysis(budgetToLoad));
 				break;
 			case 2:
-				System.out.println("Enter the name of the file you want to export to: ");
-				String path = promptForFilePath();
-				
-				if (path == "") {
-					System.err.println("\nThe specified file does not exist.\n");
-					return;
-				}
-				
-				Reports.exportReport(Reports.formatExportReport((budgetToLoad), path), path);
+				String path = Path.of("PFM_report_" + targetYear + ".txt").toAbsolutePath().toString();
+				Reports.exportReport(Reports.formatExportReport(budgetToLoad, path), path);
 				break;
 		} return;
 	}
