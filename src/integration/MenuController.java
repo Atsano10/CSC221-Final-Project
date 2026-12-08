@@ -63,21 +63,21 @@ class MenuController {
 	*/
 	static void displayMainMenu() throws IOException {
 		if (AccountManager.getCurrentUser() == null) {
-			System.out.println("------------------");
+			System.out.println("-------------");
 			System.out.println("1 | Register");
 			System.out.println("2 | Login");
 			System.out.println("3 | Help");
 			System.out.println("4 | Exit");
-			System.out.println("------------------");
+			System.out.println("-------------");
 			doMenuAction(getMenuSelection(4));
 		} else {
-			System.out.println("--------------------");
+			System.out.println("-------------------");
 			System.out.println("1 | Budget actions");
 			System.out.println("2 | Options");
 			System.out.println("3 | Help");
 			System.out.println("4 | Logout");
 			System.out.println("5 | Exit");
-			System.out.println("--------------------");
+			System.out.println("-------------------");
 			doMenuAction(getMenuSelection(5));
 		} 
 	}
@@ -393,12 +393,12 @@ class MenuController {
                     System.err.println("\nYou have not uploaded any budgets.\n");
                     return -1;
             }
-		    System.out.println("\n------------------");
+		    System.out.println("--------------");
             System.out.println("Your budgets:");
             for (int i = 0; i < years.size(); i++) {
-                    System.out.println((i + 1) + "| " + years.get(i));
+                    System.out.println((i + 1) + " | " + years.get(i));
             }
-		    System.out.println("------------------");
+		    System.out.println("--------------");
             int selection = getMenuSelection(years.size());
             return years.get(selection - 1);
     }
@@ -633,7 +633,10 @@ class MenuController {
 	* @author Bilal Ansar
 	*/
 	static void handleAudit() {
-		// 
+		System.out.println(("-").repeat(58));
+		System.out.println("For which budget would you like to generate an audit for?");
+		System.out.println(("-").repeat(58));
+		
 		int targetYear = selectBudgetYear(); // Now lists the users budgets so they can directly pick one.
 		if (targetYear == -1){ // This is for when no year is picked.
 			return;
@@ -659,24 +662,28 @@ class MenuController {
 	* @author Apostolos Tsano
     */
 	static void handleLoadYear() {
+		System.out.println(("-").repeat(58));
+		System.out.println("For which budget would you like to generate a report for?");
+		System.out.println(("-").repeat(58));
 		// Picks from guranteed years.
 		int targetYear = selectBudgetYear(); 
 		if (targetYear == -1) {
+			System.err.println("\nThe budget could not loaded.\n");
 			return;
 		}
 
 		Budget budgetToLoad = BudgetStorage.getBudget(AccountManager.getCurrentUser(), targetYear);
 		
 		if (budgetToLoad == null) {
-			System.err.println("\nThe budget for the year " + targetYear + " could not be loaded.\n");
+			System.err.println("\nThe budget for the year " + targetYear + " could not loaded.\n");
 			return;
 		}
 		
 		System.out.println("Would you like to view your report or save it to a file?");
-		System.out.println("Note: The file you want to write to must already exist.\n");
-		
+		System.out.println(("-").repeat(21));
 		System.out.println("1 | View it here");
 		System.out.println("2 | Save it to a file");
+		System.out.println(("-").repeat(21));
 		
 		int selection = getMenuSelection(2);
 		
@@ -729,17 +736,31 @@ class MenuController {
  /**
    * Handles changing the current user's password.
    *
-   * Lets user choose to verify with current password or security answer.
+   * If not logged in, lets user reset password with account username and security answer.
+   * If logged in, lets user choose to verify with current password or security answer.
    * Calls AccountManager.changePassWithCurr or changePassWithAns accordingly.
+   *
    * @author Junyu Chen
+   * @author Bilal Ansar
    */
 	static void handleChangePassword() {
 		String username = AccountManager.getCurrentUser();
+		
 		if (username == null) {
-			System.err.println("\nError: No user logged in.\n");
-			return;
-		}
+			System.out.println("----------------");
+			System.out.println("Enter username: ");
+			System.out.println("----------------");
+			username = input.nextLine().trim();
 
+			if (!AccountStorage.findUser(username)) {
+				System.err.println("\nThere is no account with the specified username.\n");
+				return;
+			}
+			
+			System.out.println(AccountManager.getSecurityQuestion());
+			String answer = input.nextLine();
+		}
+		
 		System.out.println("\nChoose verification method:");
 		System.out.println("---------------------------------");
 		System.out.println("1 | Use current password");
@@ -781,7 +802,7 @@ class MenuController {
 		}
 
 		if (success) {
-			System.out.println("\nPassword updated successfully!\n");
+			System.out.println("\nPassword for user '" + username + "' updated successfully!\n");
 		} else {
 			System.err.println("\nPassword update failed. Check your credential or new password rules.\n");
 		}
