@@ -662,7 +662,7 @@ class MenuController {
 		// Picks from guranteed years.
 		int targetYear = selectBudgetYear(); 
 		if (targetYear == -1) {
-			System.err.println("\nThe budget could not loaded.\n");
+			System.err.println("\nThe budget could not be loaded.\n");
 			return;
 		}
 
