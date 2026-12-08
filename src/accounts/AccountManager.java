@@ -263,6 +263,29 @@ public final class AccountManager {
 	}
 
 	/**
+	 * Verifies a user's identity through their username and security answer
+	 * specifically.
+	 * 
+	 * @param username The username of the account.
+	 * @param answer The plaintext security answer to verify identity.
+	 * @return True if the credentials for this username match.
+	 * 
+	 * @author Vic
+	 */
+	public static boolean verifySecurity(String username, String answer) {
+		String validatedUser = AccountValidator.validateString(username);
+		String validatedAns = AccountValidator.validateString(answer);
+
+		if (validatedUser == null || validatedAns == null) {
+			return false;
+		}
+
+		validatedAns = validatedAns.toLowerCase();
+
+		return verifyIdentity(validatedUser, validatedAns, AuthType.SECURITY_ANSWER);
+	}
+
+	/**
 	 * Updates the security question and answer for the signed-in user after
 	 * verifying their password.
 	 * 
