@@ -46,12 +46,13 @@ public class DataAudit {
         ArrayList<String> excludedCategories = new ArrayList<>();
         boolean running = true;
         while (running) {
-            System.out.println("\n===== Data Audit Menu =====");
-            System.out.println("1. Choose Excluded Categories");
-            System.out.println("2. Find Duplicates");
-            System.out.println("3. Find Anomalies");
-            System.out.println("4. Exit");
-            System.out.print("\nEnter your choice: ");
+            System.out.println("\n--------------------------------");
+            System.out.println("1 | Choose excluded categories");
+            System.out.println("2 | Find duplicates");
+            System.out.println("3 | Find anomalies");
+            System.out.println("4 | Go back");
+            System.out.println("--------------------------------");
+            System.out.print("Select: ");
 
             String choice = scanner.nextLine().trim();
             switch (choice) {
@@ -79,7 +80,7 @@ public class DataAudit {
 
                 case "4":
                     running = false;
-                    System.out.println("\nExiting Data Audit Menu.\n");
+                    System.out.println("\nReturning to the previous menu.\n");
                     break;
 
                 default:
