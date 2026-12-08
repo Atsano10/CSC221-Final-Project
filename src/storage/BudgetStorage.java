@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -15,6 +14,7 @@ import java.util.stream.Stream;
  * stored in one CSV file named YYYY.csv.
  *
  * @author 	Ivan Chukharev
+ * @author  Nusra Zaman
  */
 public final class BudgetStorage {
 
@@ -166,13 +166,15 @@ public final class BudgetStorage {
     }
 
     /**
-     * Deletes all annual budget files belonging to a user.
-     * Intended to be called by account deletion after the account is verified.
+     * Deletes all annual budget CSV files belonging to a user
+     * while preserving unrelated files and subdirectories.
      *
      * @param username account username
-     * @return true if the user's budget directory was removed or did not exist
-     * @throws IOException if a file cannot be deleted
+     * @return true if all budget files were deleted or none existed
+     * @throws IOException if a budget file cannot be deleted
      * @author Ivan Chukharev
+     * @author Nusra Zaman
+     * @bug 172 Prevents deletion of unrelated files
      */
     public static boolean deleteAllBudgets(String username) throws IOException {
         Path directory = BudgetFileManager.getFilePath(username, 1).getParent();
@@ -181,9 +183,14 @@ public final class BudgetStorage {
             return true;
         }
 
-        try (Stream<Path> paths = Files.walk(directory)) {
-            List<Path> allPaths = paths.sorted(Comparator.reverseOrder()).toList();
-            for (Path path : allPaths) {
+        try (Stream<Path> paths = Files.list(directory)) {
+            List<Path> budgetFiles = paths
+                    .filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString()
+                            .matches("\\d{4}\\.csv"))
+                    .toList();
+            
+            for (Path path : budgetFiles) {
                 Files.delete(path);
             }
         }
