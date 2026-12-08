@@ -107,24 +107,26 @@ public final class AccountValidator {
 	 * Checks whether a password meets the application's requirements.
  	 * A password must contain at least 8 characters, one letter, and one number.
  	 * Special characters and whitespace are allowed.
- 	 * Whitespace counts toward the minimum length.
+ 	 * Leading and trailing whitespace is ignored. Interior whitespace counts toward the minimum length.
   	 *
  	 * @param password The password entered by the user.
  	 * @return True if the password is valid, otherwise false.
  	 * Returns false if the password is null.
 	 *
-	 * @bug Registration accepted passwords with surrounding spaces that were
-     * later trimmed, causing account creation to fail
+	 * @bug Passwords padded with surrounding whitespace passed validation and caused registration to fail (PFM-192).
 	 *
 	 * @author Mohammed Islam
 	 */
 	public static boolean validatePassword(String password) {
-		if (password == null || password.length() < MIN_PASSWORD_LEN) {
+		if (password == null) {
             return false;
         }
 
 		password = password.trim();
-
+		if (password.length() < MIN_PASSWORD_LEN) {
+			return false;
+		}
+		
         boolean hasLetter = false;
         boolean hasNumber = false;
 
@@ -150,6 +152,7 @@ public final class AccountValidator {
  	 * @param secretAnswer The secret answer entered by the user.
  	 * @return True if the secret answer is valid, otherwise false.
  	 * Returns false if the answer is null.
+	 
 	 * @author Mohammed Islam
 	 */
 	public static boolean validateSecretAnswer(String secretAnswer) {
