@@ -80,6 +80,7 @@ public final class AccountValidator {
 		}
 
 		userName = userName.trim();
+		
 
 		if (userName.length()<MIN_USERNAME_LEN || userName.length()>MAX_USERNAME_LEN){
 			return false;
@@ -112,12 +113,17 @@ public final class AccountValidator {
  	 * @return True if the password is valid, otherwise false.
  	 * Returns false if the password is null.
 	 *
+	 * @bug Registration accepted passwords with surrounding spaces that were
+     * later trimmed, causing account creation to fail
+	 *
 	 * @author Mohammed Islam
 	 */
 	public static boolean validatePassword(String password) {
 		if (password == null || password.length() < MIN_PASSWORD_LEN) {
             return false;
         }
+
+		password = password.trim();
 
         boolean hasLetter = false;
         boolean hasNumber = false;
