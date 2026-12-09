@@ -163,6 +163,35 @@ class MenuController {
 		}
 		return path;
 	}
+	/**
+ * Prompt for report export path.
+ * Allow new file creation, refuse data/budgets, ask before overwrite.
+ * @return valid path or empty string if cancelled
+ */
+static String promptForExportPath() {
+    String path = input.nextLine().trim();
+
+    // strip surrounding quotes same as upload
+    if (path.length() >= 2 && path.startsWith("\"") && path.endsWith("\"")) {
+        path = path.substring(1, path.length() - 1).trim();
+    }
+
+    Path target = Path.of(path);
+    String normalized = target.normalize().toString().replace("\\", "/");
+    if (normalized.contains("data/budgets")) {
+        System.err.println("\nCannot export report into the program's budget data folder.\n");
+        return "";
+    }
+
+    if (Files.exists(target)) {
+        System.out.println("\nThis file already exists. Overwrite it? y/n");
+        if (!isYes()) {
+            System.out.println("\nExport cancelled.\n");
+            return "";
+        }
+    }
+    return path;
+}
 			
 	
   /**
@@ -673,7 +702,6 @@ class MenuController {
 		}
 		
 		System.out.println("Would you like to view your report or save it to a file?");
-		System.out.println("Note: The file you want to write to must already exist.\n");
 		
 		System.out.println("1 | View it here");
 		System.out.println("2 | Save it to a file");
@@ -685,17 +713,14 @@ class MenuController {
 				System.out.println("\nHere is your report: \n");
 				Reports.displayReport(Reports.formatSummaryAnalysis(budgetToLoad));
 				break;
-			case 2:
-				System.out.println("Enter the name of the file you want to export to: ");
-				String path = promptForFilePath();
-				
-				if (path == "") {
-					System.err.println("\nThe specified file does not exist.\n");
-					return;
-				}
-				
-				Reports.exportReport(Reports.formatExportReport((budgetToLoad), path), path);
-				break;
+            case 2:
+                System.out.println("Enter the name of the file you want to export to:");
+                String exportPath = promptForExportPath();
+                if (!exportPath.isEmpty()) {
+                    String plainReport = Reports.formatExportReport(budgetToLoad, exportPath);
+                    Reports.exportReport(plainReport, exportPath);
+                }
+                break;
 		} return;
 	}
 
