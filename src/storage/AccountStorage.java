@@ -17,7 +17,7 @@ import java.util.Locale;
  * @bug Fixed an issue where usernames differing only in letter
  *    case were treated as separate accounts, allowing users
  *    to access and delete another user's budget files on
- *    case-insensitive file systems.(PFM-206)
+ *    case-insensitive file systems (PFM-206).
  * @author Ivan Chukharev
  */
 public final class AccountStorage {
