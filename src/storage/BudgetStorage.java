@@ -108,7 +108,7 @@ public final class BudgetStorage {
      * @throws IOException if the user's budget directory cannot be read
      * @bug Fixed an issue where getAvailableYears() included year 0
      *   when a file named 0000.csv existed in the user's budget directory.
-     *   Only positive budget years are now returned.
+     *   Only positive budget years are now returned (PFM-169).
      * @author Ivan Chukharev
      */
     public static List<Integer> getAvailableYears(String username) throws IOException {
@@ -182,9 +182,9 @@ public final class BudgetStorage {
      * @throws IOException if staging or rollback fails
      * @author Ivan Chukharev
      * @author Nusra Zaman
-     * @bug 172 Prevents deletion of unrelated files
+     * @bug Prevents deletion of unrelated files (PFM-172)
      * @bug Fixed partial budget deletion when a file is locked
-     *      or cannot be moved.
+     *      or cannot be moved (PFM-207).
      */
     public static boolean deleteAllBudgets(String username) throws IOException {
         Path directory = BudgetFileManager.getFilePath(username, 1000).getParent();
