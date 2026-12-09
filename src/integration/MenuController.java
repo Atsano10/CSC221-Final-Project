@@ -443,6 +443,7 @@ class MenuController {
      *
      * @see #promptForFilePath()
 	 *
+	 * @bug Upload ended with no message or with "The file does not exist." when the CSV was not UTF-8 (PFM-182).
 	 * @bug Upload crashed with NumberFormatException when an amount had a space before or after it (PFM-104).
 	 * @bug Upload crashed with ArrayIndexOutOfBoundsException when a row had less than three columns (PFM-105).
 	 * @bug Uploading a year that already existed did nothing but still said the upload succeeded (PFM-117).
