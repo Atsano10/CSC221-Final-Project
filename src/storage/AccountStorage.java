@@ -201,19 +201,21 @@ public final class AccountStorage {
         }
     }
 /**
-     * Reads every account from the account file.
-     *
-     * @return map of usernames to stored credentials; empty if the file does
-     *         not exist yet
-     * @throws IOException if the account file cannot be read,
-     *         contains invalid records, or contains duplicate usernames
-     * @bug Fixed duplicate usernames silently overwriting existing
-     *      account records.
-     * @bug Fixed duplicate username detection to ignore letter case.
-     *
-     * @author Ivan Chukharev
-     */    
-
+ * Reads every valid account from the account file.
+ * Malformed records are skipped so that valid accounts
+ * remain accessible.
+ *
+ * @return map of usernames to stored credentials; empty if the file
+ *         does not exist yet
+ * @throws IOException if the account file cannot be read
+ *         or contains duplicate usernames
+ * @bug Fixed duplicate usernames silently overwriting existing
+ *      account records.
+ * @bug Fixed duplicate username detection to ignore letter case.
+ * @bug 208 Fixed an issue where malformed account records prevented
+ *      valid accounts from being loaded.
+ * @author Ivan Chukharev
+ */
 private static Map<String, StoredUser> readAllUsers() throws IOException {
     Map<String, StoredUser> users = new HashMap<>();
 
@@ -221,8 +223,12 @@ private static Map<String, StoredUser> readAllUsers() throws IOException {
         return users;
     }
 
+    int lineNumber = 0;
+
     for (String line : Files.readAllLines(
             ACCOUNT_FILE, StandardCharsets.UTF_8)) {
+
+        lineNumber++;
 
         if (line.isBlank()) {
             continue;
@@ -230,14 +236,39 @@ private static Map<String, StoredUser> readAllUsers() throws IOException {
 
         String[] fields = line.split("\\t", -1);
 
+        // Skip records with an invalid number of fields.
         if (fields.length != 4) {
-            throw new IOException("Invalid account record.");
+            System.err.println("Skipping invalid account record on line "
+                    + lineNumber + ".");
+            continue;
         }
 
-        String username = normalizeUsername(decodeField(fields[0]));
-        String password = decodeField(fields[1]);
-        String question = decodeField(fields[2]);
-        String answer = decodeField(fields[3]);
+        String username;
+        String password;
+        String question;
+        String answer;
+
+        try {
+            username = normalizeUsername(decodeField(fields[0]));
+            password = decodeField(fields[1]);
+            question = decodeField(fields[2]);
+            answer = decodeField(fields[3]);
+
+        } catch (IllegalArgumentException e) {
+            // Skip records containing invalid Base64.
+            System.err.println("Skipping invalid Base64 on line "
+                    + lineNumber + ".");
+            continue;
+        }
+
+        // Skip records containing empty required fields.
+        if (username.isBlank() || password.isBlank()
+                || question.isBlank() || answer.isBlank()) {
+
+            System.err.println("Skipping incomplete account record on line "
+                    + lineNumber + ".");
+            continue;
+        }
 
         // Reject duplicate usernames regardless of letter case.
         if (users.putIfAbsent(username,
