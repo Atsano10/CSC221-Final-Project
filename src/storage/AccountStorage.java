@@ -211,9 +211,9 @@ public final class AccountStorage {
  *         or contains duplicate usernames
  * @bug Fixed duplicate usernames silently overwriting existing
  *      account records.
- * @bug Fixed duplicate username detection to ignore letter case. (PFM-206)
+ * @bug Fixed duplicate username detection to ignore letter case (PFM-206).
  * @bug 208 Fixed an issue where malformed account records prevented
- *      valid accounts from being loaded.(PFM-208)
+ *      valid accounts from being loaded (PFM-208).
  * @author Ivan Chukharev
  */
 private static Map<String, StoredUser> readAllUsers() throws IOException {
