@@ -17,7 +17,7 @@ import java.util.Locale;
  * @bug Fixed an issue where usernames differing only in letter
  *    case were treated as separate accounts, allowing users
  *    to access and delete another user's budget files on
- *    case-insensitive file systems.
+ *    case-insensitive file systems.(PFM-206)
  * @author Ivan Chukharev
  */
 public final class AccountStorage {
@@ -211,9 +211,9 @@ public final class AccountStorage {
  *         or contains duplicate usernames
  * @bug Fixed duplicate usernames silently overwriting existing
  *      account records.
- * @bug Fixed duplicate username detection to ignore letter case.
+ * @bug Fixed duplicate username detection to ignore letter case. (PFM-206)
  * @bug 208 Fixed an issue where malformed account records prevented
- *      valid accounts from being loaded.
+ *      valid accounts from being loaded.(PFM-208)
  * @author Ivan Chukharev
  */
 private static Map<String, StoredUser> readAllUsers() throws IOException {
