@@ -9,11 +9,15 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Locale;
 
 /**
  * Handles persistent storage of user account credentials.
  * Passwords and security answers must be hashed before being passed here.
- *
+ * @bug Fixed an issue where usernames differing only in letter
+ *    case were treated as separate accounts, allowing users
+ *    to access and delete another user's budget files on
+ *    case-insensitive file systems.
  * @author Ivan Chukharev
  */
 public final class AccountStorage {
@@ -45,7 +49,7 @@ public final class AccountStorage {
             return false;
         }
         try {
-            return readAllUsers().containsKey(username);
+            return readAllUsers().containsKey(normalizeUsername(username));
         } catch (IOException | IllegalArgumentException e) {
             return false;
         }
@@ -64,7 +68,7 @@ public final class AccountStorage {
             return null;
         }
         try {
-            return readAllUsers().get(username);
+            return readAllUsers().get(normalizeUsername(username));
         } catch (IOException | IllegalArgumentException e) {
             return null;
         }
@@ -87,6 +91,9 @@ public final class AccountStorage {
                 || question == null || hashedAnswer == null) {
             return false;
         }
+
+        username = normalizeUsername(username);
+        
         try {
             Map<String, StoredUser> users = readAllUsers();
             if (users.containsKey(username)) {
@@ -114,6 +121,9 @@ public final class AccountStorage {
         if (username == null || username.isBlank() || hashedPassword == null) {
             return false;
         }
+
+        username = normalizeUsername(username);
+        
         try {
             Map<String, StoredUser> users = readAllUsers();
             StoredUser oldUser = users.get(username);
@@ -145,6 +155,9 @@ public final class AccountStorage {
         if (username == null || username.isBlank() || question == null || hashedAnswer == null) {
             return false;
         }
+
+        username = normalizeUsername(username);
+        
         try {
             Map<String, StoredUser> users = readAllUsers();
             StoredUser oldUser = users.get(username);
@@ -173,6 +186,9 @@ public final class AccountStorage {
         if (username == null || username.isBlank()) {
             return false;
         }
+
+        username = normalizeUsername(username);
+        
         try {
             Map<String, StoredUser> users = readAllUsers();
             if (users.remove(username) == null) {
@@ -193,37 +209,47 @@ public final class AccountStorage {
      *         contains invalid records, or contains duplicate usernames
      * @bug Fixed duplicate usernames silently overwriting existing
      *      account records.
+     * @bug Fixed duplicate username detection to ignore letter case.
      *
      * @author Ivan Chukharev
      */    
 
-    private static Map<String, StoredUser> readAllUsers() throws IOException {
-        Map<String, StoredUser> users = new HashMap<>();
-        if (!Files.exists(ACCOUNT_FILE)) {
-            return users;
-        }
+private static Map<String, StoredUser> readAllUsers() throws IOException {
+    Map<String, StoredUser> users = new HashMap<>();
 
-        for (String line : Files.readAllLines(ACCOUNT_FILE, StandardCharsets.UTF_8)) {
-            if (line.isBlank()) {
-                continue;
-            }
-            String[] fields = line.split("\\t", -1);
-            if (fields.length != 4) {
-                throw new IOException("Invalid account record.");
-            }
-
-            String username = decodeField(fields[0]);
-            String password = decodeField(fields[1]);
-            String question = decodeField(fields[2]);
-            String answer = decodeField(fields[3]);
-            
-            // Reject duplicate usernames.
-            if (users.putIfAbsent(username, new StoredUser(password, question, answer)) != null) {
-                throw new IOException("Duplicate username found in account file: " + username);
-            }
-        }
+    if (!Files.exists(ACCOUNT_FILE)) {
         return users;
     }
+
+    for (String line : Files.readAllLines(
+            ACCOUNT_FILE, StandardCharsets.UTF_8)) {
+
+        if (line.isBlank()) {
+            continue;
+        }
+
+        String[] fields = line.split("\\t", -1);
+
+        if (fields.length != 4) {
+            throw new IOException("Invalid account record.");
+        }
+
+        String username = normalizeUsername(decodeField(fields[0]));
+        String password = decodeField(fields[1]);
+        String question = decodeField(fields[2]);
+        String answer = decodeField(fields[3]);
+
+        // Reject duplicate usernames regardless of letter case.
+        if (users.putIfAbsent(username,
+                new StoredUser(password, question, answer)) != null) {
+
+            throw new IOException(
+                    "Duplicate username found in account file: " + username);
+        }
+    }
+
+    return users;
+}
  /**
      * Writes every account to the account file, replacing its contents.
      * Writes to a temporary file first so a failed write cannot corrupt the
@@ -263,7 +289,18 @@ public final class AccountStorage {
             Files.deleteIfExists(tempFile);
         }
     }
- /**
+
+    /**
+     * Normalizes usernames for case-insensitive account operations.
+     *
+     * @param username the username to normalize
+     * @return the lowercase username
+     */
+    private static String normalizeUsername(String username) {
+        return username.toLowerCase(Locale.ROOT);
+    }
+    
+    /**
      * Encodes a field as URL-safe Base64 so tabs and line breaks in it cannot
      * break the file format.
      *
