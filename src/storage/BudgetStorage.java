@@ -113,7 +113,7 @@ public final class BudgetStorage {
      */
     public static List<Integer> getAvailableYears(String username) throws IOException {
         // Validate username and get the user's directory through the path helper.
-        Path samplePath = BudgetFileManager.getFilePath(username, 1);
+        Path samplePath = BudgetFileManager.getFilePath(username, 1000);
         Path directory = samplePath.getParent();
 
         if (!Files.isDirectory(directory)) {
@@ -126,7 +126,7 @@ public final class BudgetStorage {
                     .map(path -> path.getFileName().toString())
                     .filter(name -> name.matches("\\d{4}\\.csv"))
                     .map(name -> Integer.parseInt(name.substring(0, 4)))
-                    .filter(year -> year > 0)
+                    .filter(year -> year >= 1000 && year <= 9999)
                     .sorted()
                     .forEach(years::add);
         }
@@ -187,7 +187,7 @@ public final class BudgetStorage {
      *      or cannot be moved.
      */
     public static boolean deleteAllBudgets(String username) throws IOException {
-        Path directory = BudgetFileManager.getFilePath(username, 1).getParent();
+        Path directory = BudgetFileManager.getFilePath(username, 1000).getParent();
     
         if (!Files.exists(directory)) {
             return true;
@@ -199,9 +199,9 @@ public final class BudgetStorage {
             budgetFiles = paths
                     .filter(Files::isRegularFile)
                     .filter(path -> path.getFileName().toString()
-                            .matches("\\d{4}\\.csv"))
+                    .matches("\\d{4}\\.csv"))
                     .filter(path -> Integer.parseInt(path.getFileName()
-                            .toString().substring(0, 4)) > 0)
+                    .toString().substring(0, 4)) >= 1000)
                     .sorted()
                     .toList();
         }
