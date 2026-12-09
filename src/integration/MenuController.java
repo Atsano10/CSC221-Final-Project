@@ -145,7 +145,7 @@ class MenuController {
 	*
 	* @return The file path which is set by the user.
 	* @bug A file with wrapped with quotes around it would crash with InvalidPathException (PFM-144).
-	* @bug A path wrapped in two pairs of quotes crashes the upload. (PFM-191).
+	* @bug A path wrapped in two pairs of quotes crashes the upload (PFM-191).
 	* 
 	* @author Apostolos Tsano
     */
