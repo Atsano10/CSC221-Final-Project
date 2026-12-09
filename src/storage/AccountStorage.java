@@ -212,7 +212,7 @@ public final class AccountStorage {
  * @bug Fixed duplicate usernames silently overwriting existing
  *      account records (PFM-170).
  * @bug Fixed duplicate username detection to ignore letter case (PFM-206).
- * @bug 208 Fixed an issue where malformed account records prevented
+ * @bug Fixed an issue where malformed account records prevented
  *      valid accounts from being loaded (PFM-208).
  * @author Ivan Chukharev
  */
