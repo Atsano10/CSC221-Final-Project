@@ -648,9 +648,13 @@ class MenuController {
 		}
 		
 		Budget budget = new Budget(year, transactions);
-		BudgetStorage.saveBudget(AccountManager.getCurrentUser(), budget, overwrite);
-		
-		System.out.println("\nYour file was uploaded successfully!\n");
+        try {
+            BudgetStorage.saveBudget(AccountManager.getCurrentUser(), budget, overwrite);
+            System.out.println("\nYour file was uploaded successfully!\n");
+        } catch (IOException e) {
+             System.err.println("\nFailed to save budget: the file may be read-only or inaccessible.\n");
+             return;
+        }
 	}
 
   /**
@@ -754,11 +758,16 @@ class MenuController {
 		}
 		
 		if (BudgetStorage.budgetExists(AccountManager.getCurrentUser(), targetYear)) {
-			BudgetStorage.deleteBudget(AccountManager.getCurrentUser(), targetYear);
-			System.out.println("\nThe budget for the year " + targetYear + " was successfully deleted.\n");
-		} else {
-			System.err.println("\nYour budget could not be deleted.\n");
-		}
+        try {
+            BudgetStorage.deleteBudget(AccountManager.getCurrentUser(), targetYear);
+            System.out.println("\nThe budget for the year " + targetYear + " was successfully deleted.\n");
+        } catch (IOException e) {
+            System.err.println("\nFailed to delete budget: the file may be read-only or inaccessible.\n");
+            return;
+        }
+        } else {
+        System.err.println("\nYour budget could not be deleted.\n");
+        }
 	}
 
  /**
