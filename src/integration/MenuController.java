@@ -63,21 +63,22 @@ class MenuController {
 	*/
 	static void displayMainMenu() throws IOException {
 		if (AccountManager.getCurrentUser() == null) {
-			System.out.println("------------------");
+			System.out.println("-------------");
 			System.out.println("1 | Register");
 			System.out.println("2 | Login");
-			System.out.println("3 | Help");
-			System.out.println("4 | Exit");
-			System.out.println("------------------");
-			doMenuAction(getMenuSelection(4));
+			System.out.println("3 | Reset password");
+			System.out.println("4 | Help");
+			System.out.println("5 | Exit");
+			System.out.println("-------------");
+			doMenuAction(getMenuSelection(5));
 		} else {
-			System.out.println("--------------------");
+			System.out.println("-------------------");
 			System.out.println("1 | Budget actions");
 			System.out.println("2 | Options");
 			System.out.println("3 | Help");
 			System.out.println("4 | Logout");
 			System.out.println("5 | Exit");
-			System.out.println("--------------------");
+			System.out.println("-------------------");
 			doMenuAction(getMenuSelection(5));
 		} 
 	}
@@ -125,8 +126,9 @@ class MenuController {
 			switch (selection) {
 				case 1 -> handleRegister();
 				case 2 -> handleLogin();
-				case 3 -> handleHelp();
-				case 4 -> handleExit();
+				case 3 -> handleChangePassword();
+				case 4 -> handleHelp();
+				case 5 -> handleExit();
 			}
 		} else {
 			switch (selection) {
@@ -145,6 +147,7 @@ class MenuController {
 	*
 	* @return The file path which is set by the user.
 	* @bug A file with wrapped with quotes around it would crash with InvalidPathException (PFM-144).
+	* @bug A path wrapped in two pairs of quotes crashes the upload (PFM-191).
 	* 
 	* @author Apostolos Tsano
     */
@@ -152,8 +155,8 @@ class MenuController {
 
 		String path = input.nextLine().trim();
 		
-		// Checks if the file has atleast two characters because checking for " ".
-		if (path.length() >= 2 && path.startsWith("\"") && path.endsWith("\"")){
+		// Removes every pair of quotes to make sure the path is the same as the one returned.
+		while (path.length() >= 2 && path.startsWith("\"") && path.endsWith("\"")){
 			path = path.substring(1, path.length()-1).trim(); // Trims the start and end.
 		}
 		
@@ -163,35 +166,6 @@ class MenuController {
 		}
 		return path;
 	}
-	/**
- * Prompt for report export path.
- * Allow new file creation, refuse data/budgets, ask before overwrite.
- * @return valid path or empty string if cancelled
- */
-static String promptForExportPath() {
-    String path = input.nextLine().trim();
-
-    // strip surrounding quotes same as upload
-    if (path.length() >= 2 && path.startsWith("\"") && path.endsWith("\"")) {
-        path = path.substring(1, path.length() - 1).trim();
-    }
-
-    Path target = Path.of(path);
-    String normalized = target.normalize().toString().replace("\\", "/");
-    if (normalized.contains("data/budgets")) {
-        System.err.println("\nCannot export report into the program's budget data folder.\n");
-        return "";
-    }
-
-    if (Files.exists(target)) {
-        System.out.println("\nThis file already exists. Overwrite it? y/n");
-        if (!isYes()) {
-            System.out.println("\nExport cancelled.\n");
-            return "";
-        }
-    }
-    return path;
-}
 			
 	
   /**
@@ -216,7 +190,9 @@ static String promptForExportPath() {
 		    System.out.println("--------------------------------------------------");
 
 			while (true) {
+				System.out.println("-------------------");
 				System.out.println("Choose a username: ");
+				System.out.println("-------------------");
 				username = input.nextLine().trim();
 
 				if (!AccountValidator.validateUserName(username)) {
@@ -235,15 +211,19 @@ static String promptForExportPath() {
 		    System.out.println("-------------------------------------------------");
 			
 			while (true) {
+				System.out.println("-------------------");
 				System.out.println("Choose a password: ");
+				System.out.println("-------------------");
 				password = input.nextLine();
 
 				if (!AccountValidator.validatePassword(password)) {
 					System.err.println("\nInvalid password. Try again.\n");
 					continue;
 				}
-				
-				System.out.println("\nConfirm your password: ");
+
+				System.out.println("-----------------------");
+				System.out.println("Confirm your password: ");
+				System.out.println("-----------------------");
 				confirmPassword = input.nextLine();
 				
 				if (!password.equals(confirmPassword)) {
@@ -257,7 +237,9 @@ static String promptForExportPath() {
 		    System.out.println("-------------------------------------------------");
 		
 			while (true) {	
+				System.out.println("------------------------");
 				System.out.println("Pick a secret question: ");
+				System.out.println("------------------------");
 				question = input.nextLine();
 
 				if (!AccountValidator.validateQuestion(question)) {
@@ -271,7 +253,9 @@ static String promptForExportPath() {
 			System.out.println("-----------------------------------------------");
 			
 			while (true) {
+				System.out.println("-------------------------------------------");
 				System.out.println("Enter the answer for your secret question: ");
+				System.out.println("-------------------------------------------");
 				answer = input.nextLine();
 
 				if (!AccountValidator.validateSecretAnswer(answer)) {
@@ -298,22 +282,25 @@ static String promptForExportPath() {
 	static void handleHelp() {
 		System.out.println("\n===== HELP MENU =====\n");
 		System.out.println("Personal Finance Manager helps you track and manage your budget.");
-		System.out.println("\nBefore login:");
-		System.out.println("- Register: Create a new account with username, password and secret question.");
-		System.out.println("- Login: Sign into your existing account.");
-		System.out.println("- Help: Show this help information.");
-		System.out.println("- Exit: Close the program.");
+		
+		if (AccountManager.getCurrentUser() == null) {
+			System.out.println("\n- Register: Create a new account with username, password and secret question.");
+			System.out.println("- Login: Sign into your existing account.");
+			System.out.println("- Reset password: Reset the password of an existing account using your username and secret answer.");
+			System.out.println("- Help: Show this help information.");
+			System.out.println("- Exit: Close the program.\n");
+		} else {
+			System.out.println("\n- Budget actions: Upload CSV budget files, generate reports or audits, and delete uploaded budgets.");
+			System.out.println("- Options: Change your password or delete your account.");
+			System.out.println("- Help: Show this help information.");
+			System.out.println("- Logout: Logout of your account.");
+			System.out.println("- Exit: Logout and close the program.");
 
-		System.out.println("\nAfter login:");
-		System.out.println("- Budget actions: Upload CSV budget files, generate reports, audit or delete budget years.");
-		System.out.println("- Options: Change password, delete your account, or logout.");
-		System.out.println("- Help: Show this help information.");
-		System.out.println("- Exit: Logout and close the program.");
-
-		System.out.println("\nCSV file requirement:");
-		System.out.println("- The header must be: Date,Category,Amount");
-		System.out.println("- All transactions in one file must belong to the same year.");
-		System.out.println("\n=====================\n");
+			System.out.println("\nCSV file requirements:");
+			System.out.println("- The header must be: Date,Category,Amount");
+			System.out.println("- All transactions in one file must belong to the same year.");
+			System.out.println("\n=====================\n");
+		}
 	}
 	
   /**
@@ -422,12 +409,12 @@ static String promptForExportPath() {
                     System.err.println("\nYou have not uploaded any budgets.\n");
                     return -1;
             }
-		    System.out.println("\n------------------");
+		    System.out.println("--------------");
             System.out.println("Your budgets:");
             for (int i = 0; i < years.size(); i++) {
-                    System.out.println((i + 1) + "| " + years.get(i));
+                    System.out.println((i + 1) + " | " + years.get(i));
             }
-		    System.out.println("------------------");
+		    System.out.println("--------------");
             int selection = getMenuSelection(years.size());
             return years.get(selection - 1);
     }
@@ -455,14 +442,13 @@ static String promptForExportPath() {
      * If the file cannot be found, displays an error message.
      *
      * @see #promptForFilePath()
-     * 
-     * @author Bilal Ansar
-	 * @throws IOException
+	 *
 	 * @bug Upload crashed with NumberFormatException when an amount had a space before or after it (PFM-104).
 	 * @bug Upload crashed with ArrayIndexOutOfBoundsException when a row had less than three columns (PFM-105).
 	 * @bug Uploading a year that already existed did nothing but still said the upload succeeded (PFM-117).
 	 * @bug Upload accepted a row with an extra comma at the end (PFM-185).
 	 * @bug Blank lines at the end of a CSV were reported as bad rows (PFM-187).
+	 * @bug Upload accepted a file whose name was not YYYY.csv or did not match the year of its dates (PFM-186).
      */
 	static void handleReadFile() throws IOException {
 		
@@ -479,6 +465,12 @@ static String promptForExportPath() {
 		}
 		
 		Path file = Path.of(path);
+		String fileName = file.getFileName().toString();
+		if (!fileName.matches("\\d{4}\\.csv")){
+			System.err.println("\nThe file name must be in the correct form, YYYY.csv\n");
+			return;
+		}
+		String fileYear = fileName.substring(0,4);
 		String line;
 		String header = null;
 		String category = null;
@@ -602,6 +594,11 @@ static String promptForExportPath() {
 			if (count == 0) { 
 				firstRowYear = tempDate[2];
 				count++;
+				if(!firstRowYear.equals(fileYear)){ // This is so a wrongly named file stops before doing unnecessary checks.
+					System.err.println("\nThe file name says " + fileYear + " but the dates in the file are from " 
+					+ firstRowYear + ". The name must match the year of the dates.\n");
+                    return;
+				}
 			// File read is abandoned if the year in the second row does not match the year in the first.
 			} else { 
 				if (!firstRowYear.equals(tempDate[2])) { 
@@ -662,7 +659,10 @@ static String promptForExportPath() {
 	* @author Bilal Ansar
 	*/
 	static void handleAudit() {
-		// 
+		System.out.println(("-").repeat(58));
+		System.out.println("For which budget would you like to generate an audit for?");
+		System.out.println(("-").repeat(58));
+		
 		int targetYear = selectBudgetYear(); // Now lists the users budgets so they can directly pick one.
 		if (targetYear == -1){ // This is for when no year is picked.
 			return;
@@ -683,28 +683,35 @@ static String promptForExportPath() {
     * Asks the user to pick from their list of saved budgets.
 	* 
 	* Then builds a report for the year selected, and tells the user if it could not be loaded.
+	*  
+	* @bug Exporting a report only worked when the file arleady existed (PFM-184).
     *
     * @author Bilal Ansar
 	* @author Apostolos Tsano
     */
 	static void handleLoadYear() {
+		System.out.println(("-").repeat(58));
+		System.out.println("For which budget would you like to generate a report for?");
+		System.out.println(("-").repeat(58));
 		// Picks from guranteed years.
 		int targetYear = selectBudgetYear(); 
 		if (targetYear == -1) {
+			System.err.println("\nThe budget could not loaded.\n");
 			return;
 		}
 
 		Budget budgetToLoad = BudgetStorage.getBudget(AccountManager.getCurrentUser(), targetYear);
 		
 		if (budgetToLoad == null) {
-			System.err.println("\nThe budget for the year " + targetYear + " could not be loaded.\n");
+			System.err.println("\nThe budget for the year " + targetYear + " could not loaded.\n");
 			return;
 		}
 		
 		System.out.println("Would you like to view your report or save it to a file?");
-		
+		System.out.println(("-").repeat(21));
 		System.out.println("1 | View it here");
 		System.out.println("2 | Save it to a file");
+		System.out.println(("-").repeat(21));
 		
 		int selection = getMenuSelection(2);
 		
@@ -713,14 +720,17 @@ static String promptForExportPath() {
 				System.out.println("\nHere is your report: \n");
 				Reports.displayReport(Reports.formatSummaryAnalysis(budgetToLoad));
 				break;
-            case 2:
-                System.out.println("Enter the name of the file you want to export to:");
-                String exportPath = promptForExportPath();
-                if (!exportPath.isEmpty()) {
-                    String plainReport = Reports.formatExportReport(budgetToLoad, exportPath);
-                    Reports.exportReport(plainReport, exportPath);
-                }
-                break;
+			case 2:
+				String path = Path.of("PFM_report_" + targetYear + ".txt").toAbsolutePath().toString();
+				 if (Files.exists(Path.of("PFM_report_" + targetYear + ".txt"))) {
+				        System.out.println("\nThis file already exists. Overwrite it? y/n");
+				        if (!isYes()) {
+				            System.out.println("\nExport cancelled.\n");
+				            return;
+				        }
+				    }
+				Reports.exportReport(Reports.formatExportReport(budgetToLoad, path), path);
+				break;
 		} return;
 	}
 
@@ -754,17 +764,72 @@ static String promptForExportPath() {
  /**
    * Handles changing the current user's password.
    *
-   * Lets user choose to verify with current password or security answer.
+   * If not logged in, lets user reset password with account username and security answer.
+   * If logged in, lets user choose to verify with current password or security answer.
    * Calls AccountManager.changePassWithCurr or changePassWithAns accordingly.
+   *
+   * @bug There was no way to reset a forgotten password (PFM-183).
+   *
    * @author Junyu Chen
+   * @author Bilal Ansar
    */
 	static void handleChangePassword() {
 		String username = AccountManager.getCurrentUser();
+		String newPassword = "";
+		
 		if (username == null) {
-			System.err.println("\nError: No user logged in.\n");
+			System.out.println("----------------");
+			System.out.println("Enter username: ");
+			System.out.println("----------------");
+			username = input.nextLine().trim();
+
+			if (!AccountStorage.findUser(username)) {
+				System.err.println("\nThere is no account with the specified username.\n");
+				return;
+			}
+			
+			AccountStorage.StoredUser user = AccountStorage.getUserInfo(username);
+			
+			System.out.println(user.question());
+			String answer = input.nextLine();
+			
+			if (!AccountManager.verifySecurity(username, answer)) {
+				System.err.println("\nIncorrect answer for your security question.\n");
+				return;
+			}
+			
+			System.out.println("-------------------------------------------------");
+			System.out.println("Your password must be no less than 8 characters.");
+			System.out.println("Your password must contain one number.");
+			System.out.println("Your password must contain one letter.");
+			System.out.println("-------------------------------------------------");
+			
+			while (true) {
+				System.out.println("-------------------------");
+				System.out.println("Enter your new password: ");
+				System.out.println("-------------------------");
+				newPassword = input.nextLine();
+				
+				if (!AccountValidator.validatePassword(newPassword)) {
+					System.err.println("\nInvalid password. Try again.\n");
+					continue;
+				}
+
+				System.out.println("---------------------------");
+				System.out.println("Confirm your new password: ");
+				System.out.println("---------------------------");
+				String confirmPassword = input.nextLine();
+
+				if (!newPassword.equals(confirmPassword)) {
+					System.err.println("\nYour passwords do not match. Try again.\n");
+					continue;
+				} break;
+			} 
+			AccountManager.changePassWithAns(username, answer, newPassword);
+			System.out.println("\nThe password for user '" + username + "' was successfully updated!\n");
 			return;
 		}
-
+		
 		System.out.println("\nChoose verification method:");
 		System.out.println("---------------------------------");
 		System.out.println("1 | Use current password");
@@ -783,19 +848,43 @@ static String promptForExportPath() {
 			}
 			System.out.println(question);
 			credential = input.nextLine();
+			if (!AccountManager.verifySecurity(username, question)) {
+				System.err.println("\nIncorrect answer for your security question.\n");
+				return;
+			}
 		} else {
-			System.out.println("Enter your current password:");
+			System.out.println("-----------------------------");
+			System.out.println("Enter your current password: ");
+			System.out.println("-----------------------------");
 			credential = input.nextLine();
 		}
 
-		System.out.println("Enter your new password:");
-		String newPassword = input.nextLine();
-		System.out.println("Confirm your new password:");
-		String confirmPassword = input.nextLine();
+		System.out.println("-------------------------------------------------");
+		System.out.println("Your password must be no less than 8 characters.");
+		System.out.println("Your password must contain one number.");
+		System.out.println("Your password must contain one letter.");
+		System.out.println("-------------------------------------------------");
+		
+		while (true) {
+			System.out.println("-------------------------");
+			System.out.println("Enter your new password: ");
+			System.out.println("-------------------------");
+			newPassword = input.nextLine();
+			
+			if (!AccountValidator.validatePassword(newPassword)) {
+				System.err.println("Invalid password. Try again.");
+				continue;
+			}
+			
+			System.out.println("---------------------------");
+			System.out.println("Confirm your new password: ");
+			System.out.println("---------------------------");
+			String confirmPassword = input.nextLine();
 
-		if (!newPassword.equals(confirmPassword)) {
-			System.err.println("\nNew password and confirmation do not match. Password change cancelled.\n");
-			return;
+			if (!newPassword.equals(confirmPassword)) {
+				System.err.println("\nYour passwords do not match. Try again.\n");
+				continue;
+			} break;
 		}
 
 		boolean success;
@@ -806,9 +895,9 @@ static String promptForExportPath() {
 		}
 
 		if (success) {
-			System.out.println("\nPassword updated successfully!\n");
+			System.out.println("\nPassword for user '" + username + "' updated successfully!\n");
 		} else {
-			System.err.println("\nPassword update failed. Check your credential or new password rules.\n");
+			System.err.println("\nPassword update failed. An unknown error occured.\n");
 		}
 	}
 
