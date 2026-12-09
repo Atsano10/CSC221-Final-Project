@@ -497,6 +497,7 @@ class MenuController {
 			}
 			
 		} catch (IOException e) {
+			System.err.println("\nCannot read the file. Please ensure the CSV is saved as UTF-8.\n");
 			return;
 		}
 			 
@@ -638,7 +639,7 @@ class MenuController {
 			}
 			 
 		} catch (IOException e) {
-			System.err.println("\nThe file does not exist.\n");
+			System.err.println("\nCannot read the file. Please ensure the CSV is saved as UTF-8.\n");
 			return;
 		}
 		
