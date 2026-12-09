@@ -86,7 +86,7 @@ class MenuController {
   /** 
     * Asks the user to choose a menu option anywhere from 1 to [number of menu options].
 	* 
-	* @param The number of choices the menu will have. This allows this function to be used for menus with varying choice sizes.
+	* @param choices The number of choices the menu will have. This allows this function to be used for menus with varying choice sizes.
 	* @return An int from 1 - [number of menu options] chosen by the user.
 	* @bug An out of range menu number made the menu swallow the user's next input (PFM-122).
 	* @author Bilal Ansar
@@ -117,7 +117,7 @@ class MenuController {
     * If applicable, prints the next menu based on selection parameter,
     * otherwise does the relevant menu action by calling methods from other classes
 	*
-	* @param The selection the user made fetched by the getMenuSelection method
+	* @param selection The selection the user made fetched by the getMenuSelection method
 	* @author Bilal Ansar
  	* @throws IOException 
 	*/
@@ -451,6 +451,8 @@ class MenuController {
 	 * @bug Blank lines at the end of a CSV were reported as bad rows (PFM-187).
 	 * @bug Upload accepted a file whose name was not YYYY.csv or did not match the year of its dates (PFM-186). 
 	 * @bug Upload crashed with AccessDeniedException when the saved budget file was read-only (PFM-181).
+	 *
+	 * @author Junyu Chen
      */
 	static void handleReadFile() throws IOException {
 		

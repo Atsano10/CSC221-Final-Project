@@ -18,6 +18,11 @@ import java.util.stream.Stream;
  */
 public final class BudgetStorage {
 
+    /**
+     * Prevents creating objects of this utility class.
+     *
+     * @author Ivan Chukharev
+     */
     private BudgetStorage() {
     }
 

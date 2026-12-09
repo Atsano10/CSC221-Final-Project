@@ -27,9 +27,22 @@ public final class StorageRoundTripTest {
     private static int passed = 0;
     private static int failed = 0;
 
+    /**
+     * Prevents creating objects of this class. It is only run through
+     * {@link #main(String[])}.
+     *
+     * @author Fahim Taleb
+     */
     private StorageRoundTripTest() {
     }
 
+    /**
+     * Runs every storage check, prints one PASS or FAIL line for each, removes
+     * the test data, and exits with status 0 if everything passed or 1 if not.
+     *
+     * @param args not used
+     * @author Fahim Taleb
+     */
     public static void main(String[] args) {
         try {
             testAccounts();
@@ -51,6 +64,12 @@ public final class StorageRoundTripTest {
 
     // ---------------------------------------------------------------- accounts
 
+    /**
+     * Checks that an account can be saved, found, loaded, updated and deleted,
+     * and that saving the same username twice is refused.
+     *
+     * @author Fahim Taleb
+     */
     private static void testAccounts() {
         AccountStorage.deleteUser(USER);
 
@@ -84,6 +103,14 @@ public final class StorageRoundTripTest {
         check("account gone after delete", !AccountStorage.findUser(USER));
     }
 
+    /**
+     * Checks how the storage classes behave when the data is missing: null or
+     * unknown usernames, budgets that do not exist, and a username that tries
+     * to leave the budget folder.
+     *
+     * @throws IOException if reading the budget folder fails
+     * @author Fahim Taleb
+     */
     private static void testMissingData() throws IOException {
         check("null username not found", !AccountStorage.findUser(null));
         check("null user info is null", AccountStorage.getUserInfo(null) == null);
@@ -120,6 +147,14 @@ public final class StorageRoundTripTest {
 
     // ----------------------------------------------------------------- budgets
 
+    /**
+     * Checks that a budget that is saved and then loaded comes back with the
+     * same year, transactions and totals, and that saving over an existing
+     * budget without permission is refused.
+     *
+     * @throws IOException if saving or loading the budget fails
+     * @author Fahim Taleb
+     */
     private static void testBudgetRoundTrip() throws IOException {
         Budget original = sampleBudget(2002);
 
@@ -136,6 +171,13 @@ public final class StorageRoundTripTest {
                 && loaded.totalExpenses() == original.totalExpenses());
     }
 
+    /**
+     * Checks that a budget can be updated, that the available years are listed
+     * in order, and that one budget or all budgets of a user can be deleted.
+     *
+     * @throws IOException if reading or writing the budget files fails
+     * @author Fahim Taleb
+     */
     private static void testBudgetUpdateAndDelete() throws IOException {
         List<BudgetTransaction> changed = List.of(
                 new BudgetTransaction(LocalDate.of(2002, 5, 5), "Investments", 999));
@@ -154,6 +196,14 @@ public final class StorageRoundTripTest {
         check("no years left", BudgetStorage.getAvailableYears(BUDGET_USER).isEmpty());
     }
 
+    /**
+     * Checks that a budget file with a bad row (blank line, wrong number of
+     * columns, bad date, bad category, decimal amount, wrong sign) or a wrong
+     * header is rejected, and that a valid file still loads.
+     *
+     * @throws IOException if the test file cannot be written
+     * @author Fahim Taleb
+     */
     private static void testInvalidRowsRejected() throws IOException {
         Path file = BudgetFileManager.getFilePath(BUDGET_USER, 2004);
 
@@ -189,6 +239,13 @@ public final class StorageRoundTripTest {
 
     // ----------------------------------------------------------------- helpers
 
+    /**
+     * Creates a budget with four transactions for the given year.
+     *
+     * @param year the budget year
+     * @return the sample budget
+     * @author Fahim Taleb
+     */
     private static Budget sampleBudget(int year) {
         return new Budget(year, List.of(
                 new BudgetTransaction(LocalDate.of(year, 1, 15), "Compensation", 3000),
@@ -197,6 +254,16 @@ public final class StorageRoundTripTest {
                 new BudgetTransaction(LocalDate.of(year, 12, 31), "Other", -40)));
     }
 
+    /**
+     * Writes the given content to a budget file and checks that reading it is
+     * rejected with an IOException.
+     *
+     * @param file the budget file to write
+     * @param label what is wrong with the content, used in the check name
+     * @param content the text to write into the file
+     * @throws IOException if the file cannot be written
+     * @author Fahim Taleb
+     */
     private static void expectRejected(Path file, String label, String content)
             throws IOException {
         Files.createDirectories(file.getParent());
@@ -210,6 +277,13 @@ public final class StorageRoundTripTest {
         check("rejects " + label, threw);
     }
 
+    /**
+     * Counts one passed or failed check and prints a PASS or FAIL line for it.
+     *
+     * @param name what was checked
+     * @param ok true if the check passed
+     * @author Fahim Taleb
+     */
     private static void check(String name, boolean ok) {
         if (ok) {
             passed++;
@@ -220,6 +294,12 @@ public final class StorageRoundTripTest {
         }
     }
 
+    /**
+     * Removes the test account and the test budgets, and prints a message if
+     * that fails.
+     *
+     * @author Fahim Taleb
+     */
     private static void cleanup() {
         try {
             AccountStorage.deleteUser(USER);

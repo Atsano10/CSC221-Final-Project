@@ -10,7 +10,10 @@ import java.util.List;
  *
  * A budget contains the calendar year and a list of transactions.
  *
+ * @param year the calendar year of the budget
+ * @param transactions the income and expense transactions of that year
  * @author Ivan Chukharev
+ * @author Nishat Salsabeel
  */
 public record Budget(int year, List<BudgetTransaction> transactions) {
 

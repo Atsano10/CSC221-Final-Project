@@ -25,6 +25,15 @@ public final class AccountStorage {
     private static final Path ACCOUNT_FILE =
             Path.of("data", "accounts", "accounts.dat");
 
+    /**
+     * Holds the stored credentials of one user account. The password and the
+     * security answer are stored hashed.
+     *
+     * @param hashedPassword the user's hashed password
+     * @param question the user's security question
+     * @param hashedAnswer the user's hashed security answer
+     * @author Ivan Chukharev
+     */
     public static record StoredUser(
             String hashedPassword, String question, String hashedAnswer) {
     }
@@ -115,7 +124,7 @@ public final class AccountStorage {
      * @return true if the password was updated; false if the user does not
      *         exist, an argument is null, or the account file cannot be written
      * @bug Fixed usernames that differ only in letter case being treated as different accounts (PFM-206).
-     * @author van Chukharev
+     * @author Ivan Chukharev
      */
     public static boolean updatePassword(String username, String hashedPassword) {
         if (username == null || username.isBlank() || hashedPassword == null) {

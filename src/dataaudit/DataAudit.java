@@ -18,6 +18,9 @@ import reports.Reports;
  * categorize data
  * 
  * @author Hamet
+ * @author Haoyang Liang
+ * @author Javier
+ * @author Joseph
  */
 public class DataAudit {
     private final static double ANOMALYBOUND = 2.5;
@@ -29,7 +32,7 @@ public class DataAudit {
      * @param budgetFile transaction data
      * @param scanner    shared scanner from whoever calls function
      *
-     * @author Haoyang
+     * @author Haoyang Liang
      */
     public static void runAudit(Budget budgetFile, Scanner scanner) {
         // check that the budget file is not empty
