@@ -41,7 +41,7 @@ public final class AccountStorage {
      * @param username account username
      * @return true if the account exists; false if it does not or the account
      *         file cannot be read
-     *
+     * @bug Fixed usernames that differ only in letter case being treated as different accounts (PFM-206).
      * @author Ivan Chukharev
      */
     public static boolean findUser(String username) {
@@ -60,7 +60,7 @@ public final class AccountStorage {
      * @param username account username
      * @return the user's stored credentials, or null if the user does not exist
      *         or the account file cannot be read
-     *
+     * @bug Fixed usernames that differ only in letter case being treated as different accounts (PFM-206).
      * @author Ivan Chukharev
      */
     public static StoredUser getUserInfo(String username) {
@@ -82,7 +82,7 @@ public final class AccountStorage {
      * @param hashedAnswer the user's hashed security answer
      * @return true if the account was saved; false if the username is taken,
      *         an argument is null, or the account file cannot be written
-     *
+     * @bug Fixed usernames that differ only in letter case being treated as different accounts (PFM-206).
      * @author Ivan Chukharev
      */
     public static boolean saveUser(String username, String hashedPassword,
@@ -114,7 +114,7 @@ public final class AccountStorage {
      * @param hashedPassword the new hashed password
      * @return true if the password was updated; false if the user does not
      *         exist, an argument is null, or the account file cannot be written
-     *
+     * @bug Fixed usernames that differ only in letter case being treated as different accounts (PFM-206).
      * @author van Chukharev
      */
     public static boolean updatePassword(String username, String hashedPassword) {
@@ -147,7 +147,7 @@ public final class AccountStorage {
      * @return true if the question and answer were updated; false if the user
      *         does not exist, an argument is null, or the account file cannot
      *         be written
-     *
+     * @bug Fixed usernames that differ only in letter case being treated as different accounts (PFM-206).
      * @author Ivan Chukharev
      */
     public static boolean updateQuestionAndAnswer(String username,
@@ -179,7 +179,7 @@ public final class AccountStorage {
      * @param username account username
      * @return true if the account was removed; false if the user does not
      *         exist or the account file cannot be written
-     *
+     * @bug Fixed usernames that differ only in letter case being treated as different accounts (PFM-206).
      * @author Ivan Chukharev
      */
     public static boolean deleteUser(String username) {
