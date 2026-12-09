@@ -52,8 +52,9 @@ public final class BudgetFileManager {
 
         username = username.toLowerCase(Locale.ROOT);
         
-        if (year < 1) {
-            throw new IllegalArgumentException("Year must be positive.");
+        if (year < 1000 || year > 9999) {
+            throw new IllegalArgumentException(
+                    "Budget year must be between 1000 and 9999.");
         }
 
         Path root = Path.of("data", "budgets").toAbsolutePath().normalize();
