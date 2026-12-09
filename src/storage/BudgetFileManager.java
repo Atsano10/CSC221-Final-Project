@@ -44,7 +44,9 @@ public final class BudgetFileManager {
      * @param year budget year
      * @return path such as data/budgets/username/2026.csv
      * @bug Fixed username case collisions that allowed different
-     *     accounts to access the same budget directory.
+     *      accounts to access the same budget directory (PFM-206).
+     * @bug Fixed years outside 1000 to 9999 producing a budget
+     *      file that could not be loaded (PFM-209).
      * @author  Ivan Chukharev
      */
     public static Path getFilePath(String username, int year) {
