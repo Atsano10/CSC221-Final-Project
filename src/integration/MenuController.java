@@ -449,6 +449,7 @@ class MenuController {
 	 * @bug Upload accepted a row with an extra comma at the end (PFM-185).
 	 * @bug Blank lines at the end of a CSV were reported as bad rows (PFM-187).
 	 * @bug Upload accepted a file whose name was not YYYY.csv or did not match the year of its dates (PFM-186).
+	 * @bug https://github.com/bug Upload crashed with AccessDeniedException when the saved budget file was read-only (PFM-181).
      */
 	static void handleReadFile() throws IOException {
 		
@@ -648,9 +649,12 @@ class MenuController {
 		}
 		
 		Budget budget = new Budget(year, transactions);
-		BudgetStorage.saveBudget(AccountManager.getCurrentUser(), budget, overwrite);
-		
-		System.out.println("\nYour file was uploaded successfully!\n");
+		try {
+             BudgetStorage.saveBudget(AccountManager.getCurrentUser(), budget, overwrite);
+             System.out.println("\nYour file was uploaded successfully!\n");
+        } catch (IOException e) {
+             System.err.println("\nFailed to save budget: the file may be read-only or inaccessible.\n");
+        return;
 	}
 
   /**
@@ -741,6 +745,7 @@ class MenuController {
     *
     * @author Junyu Chen
 	* @throws IOException 
+	* @bug https://github.com/bug Deleting a budget crashed with AccessDeniedException when the saved budget file was read-only (PFM-181).
     */
 	static void handleDeleteYear() throws IOException {
 		int targetYear = selectBudgetYear();
@@ -754,10 +759,15 @@ class MenuController {
 		}
 		
 		if (BudgetStorage.budgetExists(AccountManager.getCurrentUser(), targetYear)) {
-			BudgetStorage.deleteBudget(AccountManager.getCurrentUser(), targetYear);
-			System.out.println("\nThe budget for the year " + targetYear + " was successfully deleted.\n");
-		} else {
-			System.err.println("\nYour budget could not be deleted.\n");
+        try {
+            BudgetStorage.deleteBudget(AccountManager.getCurrentUser(), targetYear);
+            System.out.println("\nThe budget for the year " + targetYear + " was successfully deleted.\n");
+        } catch (IOException e) {
+            System.err.println("\nFailed to delete budget: the file may be read-only or inaccessible.\n");
+            return;
+        }
+        } else {
+        System.err.println("\nYour budget could not be deleted.\n");
 		}
 	}
 
