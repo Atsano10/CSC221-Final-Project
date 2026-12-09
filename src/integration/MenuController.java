@@ -1,4 +1,13 @@
 package integration;
+/**
+  * Displays the main user menu 
+  * Has the main method of the program
+  * Calls methods from many other classes to ensure the program functions as intended
+  *
+  * @author Bilal Ansar
+  * @author Apostolos Tsano
+  * @author Junyu Chen
+  */
 
 import java.util.Scanner;
 import java.io.BufferedReader;
