@@ -441,14 +441,15 @@ class MenuController {
      * If the file cannot be found, displays an error message.
      *
      * @see #promptForFilePath()
-     * 
-     * @author Bilal Ansar
-	 * @throws IOException
+	 *
 	 * @bug Upload crashed with NumberFormatException when an amount had a space before or after it (PFM-104).
 	 * @bug Upload crashed with ArrayIndexOutOfBoundsException when a row had less than three columns (PFM-105).
 	 * @bug Uploading a year that already existed did nothing but still said the upload succeeded (PFM-117).
 	 * @bug Upload accepted a row with an extra comma at the end (PFM-185).
-	 * @bug Blank lines at the end of a CSV were reported as bad rows (PFM-187).
+	 * @bug Blank lines at the end of a CSV were reported as bad rows (PFM-187). 
+	 *
+     * @author Bilal Ansar
+	 * @throws IOException
      */
 	static void handleReadFile() throws IOException {
 		
@@ -754,6 +755,8 @@ class MenuController {
    * If not logged in, lets user reset password with account username and security answer.
    * If logged in, lets user choose to verify with current password or security answer.
    * Calls AccountManager.changePassWithCurr or changePassWithAns accordingly.
+   *
+   * @bug There was no way to reset a forgotten password (PFM-183).
    *
    * @author Junyu Chen
    * @author Bilal Ansar
