@@ -63,13 +63,13 @@ class MenuController {
 	*/
 	static void displayMainMenu() throws IOException {
 		if (AccountManager.getCurrentUser() == null) {
-			System.out.println("-------------");
+			System.out.println("-------------------");
 			System.out.println("1 | Register");
 			System.out.println("2 | Login");
 			System.out.println("3 | Reset password");
 			System.out.println("4 | Help");
 			System.out.println("5 | Exit");
-			System.out.println("-------------");
+			System.out.println("-------------------");
 			doMenuAction(getMenuSelection(5));
 		} else {
 			System.out.println("-------------------");
