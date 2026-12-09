@@ -840,7 +840,7 @@ class MenuController {
 			}
 			System.out.println(question);
 			credential = input.nextLine();
-			if (!AccountManager.verifySecurity(username, answer)) {
+			if (!AccountManager.verifySecurity(username, credential)) {
 				System.err.println("\nIncorrect answer for your security question.\n");
 				return;
 			}
