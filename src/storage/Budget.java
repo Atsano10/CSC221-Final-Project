@@ -16,8 +16,8 @@ public record Budget(int year, List<BudgetTransaction> transactions) {
 
  /**
      * Creates a budget and verifies that every transaction belongs to its year.
-     * @bug 209 Fixed an issue where years outside the four-digit range
-     could be saved but could not be retrieved from storage.
+     * @bug Fixed an issue where years outside the four-digit range
+     could be saved but could not be retrieved from storage. (PFM-209)
      * @author Ivan Chukharev
      * @author Nishat Salsabeel
      */
