@@ -684,7 +684,7 @@ class MenuController {
 	* 
 	* Then builds a report for the year selected, and tells the user if it could not be loaded.
 	*  
-	* @bug Exporting a report only worked when the file arleady existed (PFM-184).
+	* @bug Exporting a report only worked when the file already existed (PFM-184).
     *
     * @author Bilal Ansar
 	* @author Apostolos Tsano
@@ -696,14 +696,13 @@ class MenuController {
 		// Picks from guranteed years.
 		int targetYear = selectBudgetYear(); 
 		if (targetYear == -1) {
-			System.err.println("\nThe budget could not loaded.\n");
 			return;
 		}
 
 		Budget budgetToLoad = BudgetStorage.getBudget(AccountManager.getCurrentUser(), targetYear);
 		
 		if (budgetToLoad == null) {
-			System.err.println("\nThe budget for the year " + targetYear + " could not loaded.\n");
+			System.err.println("\nThe budget for the year " + targetYear + " could not be loaded.\n");
 			return;
 		}
 		
@@ -841,7 +840,7 @@ class MenuController {
 			}
 			System.out.println(question);
 			credential = input.nextLine();
-			if (!AccountManager.verifySecurity(username, question)) {
+			if (!AccountManager.verifySecurity(username, answer)) {
 				System.err.println("\nIncorrect answer for your security question.\n");
 				return;
 			}
