@@ -744,6 +744,7 @@ class MenuController {
 	* 
 	* Asks the user to confirm before any deletion, and notifies the user when a budget gets deleted.
     *
+	* @bug Deleting a budget crashed with AccessDeniedException when the saved budget file was read-only (PFM-181).
     * @author Junyu Chen
 	* @throws IOException 
     */
