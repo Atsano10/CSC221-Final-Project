@@ -63,13 +63,13 @@ class MenuController {
 	*/
 	static void displayMainMenu() throws IOException {
 		if (AccountManager.getCurrentUser() == null) {
-			System.out.println("-------------");
+			System.out.println("-------------------");
 			System.out.println("1 | Register");
 			System.out.println("2 | Login");
 			System.out.println("3 | Reset password");
 			System.out.println("4 | Help");
 			System.out.println("5 | Exit");
-			System.out.println("-------------");
+			System.out.println("-------------------");
 			doMenuAction(getMenuSelection(5));
 		} else {
 			System.out.println("-------------------");
@@ -685,6 +685,7 @@ class MenuController {
 	* Then builds a report for the year selected, and tells the user if it could not be loaded.
 	*  
 	* @bug Exporting a report only worked when the file already existed (PFM-184).
+	* @bug Exporting a report replaced an existing file without asking (PFM-174).
     *
     * @author Bilal Ansar
 	* @author Apostolos Tsano
@@ -721,6 +722,13 @@ class MenuController {
 				break;
 			case 2:
 				String path = Path.of("PFM_report_" + targetYear + ".txt").toAbsolutePath().toString();
+				 if (Files.exists(Path.of("PFM_report_" + targetYear + ".txt"))) {
+				        System.out.println("\nThis file already exists. Overwrite it? y/n");
+				        if (!isYes()) {
+				            System.out.println("\nExport cancelled.\n");
+				            return;
+				        }
+				    }
 				Reports.exportReport(Reports.formatExportReport(budgetToLoad, path), path);
 				break;
 		} return;
