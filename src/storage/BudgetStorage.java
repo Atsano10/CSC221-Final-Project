@@ -182,7 +182,7 @@ public final class BudgetStorage {
      * @throws IOException if staging or rollback fails
      * @author Ivan Chukharev
      * @author Nusra Zaman
-     * @bug Prevents deletion of unrelated files (PFM-172)
+     * @bug Prevents deletion of unrelated files (PFM-172).
      * @bug Fixed partial budget deletion when a file is locked
      *      or cannot be moved (PFM-207).
      */
