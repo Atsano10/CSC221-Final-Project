@@ -277,16 +277,18 @@ public class DataAudit {
 
         while (true) {
             System.out.println("\nEnter a category you want to add or remove:");
+            System.out.println("--------------------------------");
             for (int i = 0; i < categories.length; i++) {
                 String category = categories[i];
                 if (excluded.contains(category)) {
-                    System.out.println((i + 1) + "." + category + " (Excluded)");
+                    System.out.printf("%2d | %s (Excluded)%n", i + 1, category);
                 } else {
-                    System.out.println((i + 1) + "." + category);
+                    System.out.printf("%2d | %s%n", i + 1, category);
                 }
             }
-            System.out.println("0. DONE");
-            System.out.println("Enter your choice: ");
+            System.out.println(" 0 | Done");
+            System.out.println("--------------------------------");
+            System.out.print("Select: ");
             String input = scanner.nextLine().trim();
 
             if (input.equals("0")) {
