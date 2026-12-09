@@ -106,6 +106,9 @@ public final class BudgetStorage {
      * @param username account username
      * @return ascending list of available years
      * @throws IOException if the user's budget directory cannot be read
+     * @bug Fixed an issue where getAvailableYears() included year 0
+     *   when a file named 0000.csv existed in the user's budget directory.
+     *   Only positive budget years are now returned.
      * @author Ivan Chukharev
      */
     public static List<Integer> getAvailableYears(String username) throws IOException {
@@ -123,6 +126,7 @@ public final class BudgetStorage {
                     .map(path -> path.getFileName().toString())
                     .filter(name -> name.matches("\\d{4}\\.csv"))
                     .map(name -> Integer.parseInt(name.substring(0, 4)))
+                    .filter(year -> year > 0)
                     .sorted()
                     .forEach(years::add);
         }
