@@ -34,6 +34,8 @@ class MenuController {
    /*
 	* Local class scanner used for any time user input is required.
 	* Only closed when program exits.
+	*
+	* @author Junyu Chen
 	*/
 	static final Scanner input = new Scanner(System.in);
 
