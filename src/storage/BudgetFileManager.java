@@ -43,10 +43,15 @@ public final class BudgetFileManager {
      * @param username account username
      * @param year budget year
      * @return path such as data/budgets/username/2026.csv
+     * @bug Fixed username case collisions that allowed different
+     *     accounts to access the same budget directory.
      * @author  Ivan Chukharev
      */
     public static Path getFilePath(String username, int year) {
         validateUsername(username);
+
+        username = username.toLowerCase(Locale.ROOT);
+        
         if (year < 1) {
             throw new IllegalArgumentException("Year must be positive.");
         }
