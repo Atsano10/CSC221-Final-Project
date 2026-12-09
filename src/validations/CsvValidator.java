@@ -11,6 +11,7 @@ import java.util.List;
  * Validation utilities for budget CSV files.
  *
  * @author Shadman
+ * @author Julio
  */
 public final class CsvValidator {
 

@@ -34,6 +34,11 @@ public final class BudgetFileManager {
             DateTimeFormatter.ofPattern("MM/dd/uuuu", Locale.US)
                     .withResolverStyle(ResolverStyle.STRICT);
 
+    /**
+     * Prevents creating objects of this utility class.
+     *
+     * @author Ivan Chukharev
+     */
     private BudgetFileManager() {
     }
 
@@ -242,6 +247,15 @@ public final class BudgetFileManager {
         return Files.deleteIfExists(filePath);
     }
 
+    /**
+     * Rejects a username that is blank, is "." or "..", or contains a slash,
+     * a backslash or a null character, so it cannot point outside the budget
+     * folder.
+     *
+     * @param username the username to check
+     * @throws IllegalArgumentException if the username is not allowed
+     * @author Ivan Chukharev
+     */
     private static void validateUsername(String username) {
         if (username == null || username.isBlank()
                 || username.equals(".") || username.equals("..")

@@ -569,6 +569,17 @@ public final class Reports {
       * Holds the calculated annual totals. Financial calculations are
       * shared by console and CSV formatting. This record internally and not
       * meant to be used by other modules.
+      *
+      * @param year the budget year
+      * @param monthlyIncome the income total of each month, January first
+      * @param monthlyExpenses the expense total of each month (negative values), January first
+      * @param monthlyNet the income plus expenses of each month, January first
+      * @param incomeCategories the names of the income categories
+      * @param incomeCategoryTotals the yearly total of each income category, in the order of incomeCategories
+      * @param expensesCategories the names of the expense categories
+      * @param expensesCategoryTotals the yearly total of each expense category (negative values), in the order of expensesCategories
+      * @param totalIncome the total income of the year
+      * @param totalExpenses the total expenses of the year (a negative value)
       * 
       * @author Rehmil
       * @author Lhamu 
@@ -701,7 +712,7 @@ public final class Reports {
 	 * calculated summary totals. This method is used internally and is not meant
 	 * to be used by other modules.
 	 * 
-	 * @param  A record of SummaryData that stores information of a year's
+	 * @param data A record of SummaryData that stores information of a year's
      * 		   budget.
 	 * @return A formatted string that contains the financial summary analysis
 	 * 		   for the console.

@@ -17,6 +17,9 @@ import javax.crypto.spec.PBEKeySpec;
  * Provides account management operations and authentication utilities.
  * 
  * @author Darren
+ * @author Aarush
+ * @author Ronnie
+ * @author Vic
  */
 public final class AccountManager {
 

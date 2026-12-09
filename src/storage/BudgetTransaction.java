@@ -13,7 +13,8 @@ import java.util.Set;
  * @param category approved income or expense category
  * @param amount whole-dollar amount; income is positive and expenses are negative
  *
- * @author Ivan Chukharev                      
+ * @author Ivan Chukharev
+ * @author Nishat Salsabeel                      
  */
 public record BudgetTransaction(LocalDate date, String category, int amount) {
 

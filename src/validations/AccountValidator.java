@@ -5,6 +5,7 @@ package validations;
  * registration and account management.
  *
  * @author Mohammed Islam
+ * @author Julio
  */
 public final class AccountValidator {
 
