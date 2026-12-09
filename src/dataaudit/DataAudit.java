@@ -316,7 +316,7 @@ public class DataAudit {
     }
 
     /**
-     * This will print all strange transactions like duplicates or anomalys found
+     * This will print all strange transactions like duplicates or anomalous found
      * during the audit.
      * 
      * @param records list of flagged transactions
@@ -331,7 +331,7 @@ public class DataAudit {
             return;
         }
         if (records == null) {
-            System.out.println("Error: Aduit results are unavailable");
+            System.out.println("Error: Audit results are unavailable");
             return;
         }
 
@@ -342,7 +342,7 @@ public class DataAudit {
                 continue;
             }
             if (finding.type() != type) {
-                System.out.println("Warning: a finding with am unexpected type was ignored");
+                System.out.println("Warning: a finding with an unexpected type was ignored");
                 continue;
             }
             count++;
@@ -357,7 +357,7 @@ public class DataAudit {
             if (type == FindingType.DUPLICATE) {
                 System.out.println("No duplicate transactions found");
             } else if (type == FindingType.ANOMALY) {
-                System.out.println("No anomalous transaction found");
+                System.out.println("No anomalous transactions found");
             }
 
         }
