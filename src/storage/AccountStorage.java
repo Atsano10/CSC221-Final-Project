@@ -326,6 +326,7 @@ private static Map<String, StoredUser> readAllUsers() throws IOException {
      *
      * @param username the username to normalize
      * @return the lowercase username
+     * @author Ivan Chukharev
      */
     private static String normalizeUsername(String username) {
         return username.toLowerCase(Locale.ROOT);
