@@ -31,6 +31,32 @@ public final class AccountValidator {
 	private AccountValidator() {
 
 	}
+	/**
+ 	 * Checks whether a username is a reserved Windows device name.
+ 	 *
+ 	 * @param userName The username to check.
+ 	 * @return True if the username is reserved, otherwise false.
+ 	 *
+ 	 * @author Mohammed Islam
+ 	 */
+	private static boolean isReservedWindowsName(String userName) {
+
+    String[] reservedNames = {
+        "CON", "PRN", "AUX", "NUL",
+        "COM1", "COM2", "COM3", "COM4", "COM5",
+        "COM6", "COM7", "COM8", "COM9",
+        "LPT1", "LPT2", "LPT3", "LPT4", "LPT5",
+        "LPT6", "LPT7", "LPT8", "LPT9"
+    };
+
+    for (String name : reservedNames) {
+        if (userName.equalsIgnoreCase(name)) {
+            return true;
+        }
+    }
+
+    return false;
+}
 
 	/**
 	 * Checks whether a username meets the application's requirements.
@@ -42,6 +68,9 @@ public final class AccountValidator {
  	 * @return True if the username is valid, otherwise false.
  	 * Returns false if the username is null.
 	 *
+	 * @bug Registration accepted reserved Windows device names such as nul, and
+     * the first upload then crashed with NoSuchFileException (PFM-175).
+	 * 
 	 * @author Mohammed Islam
 	 */
 	public static boolean validateUserName(String userName) {
@@ -51,9 +80,14 @@ public final class AccountValidator {
 		}
 
 		userName = userName.trim();
+		
 
 		if (userName.length()<MIN_USERNAME_LEN || userName.length()>MAX_USERNAME_LEN){
 			return false;
+		}
+
+		if (isReservedWindowsName(userName)) {
+    		return false;
 		}
 
 		for (int i = 0; i < userName.length(); i++) {
@@ -73,19 +107,26 @@ public final class AccountValidator {
 	 * Checks whether a password meets the application's requirements.
  	 * A password must contain at least 8 characters, one letter, and one number.
  	 * Special characters and whitespace are allowed.
- 	 * Whitespace counts toward the minimum length.
+ 	 * Leading and trailing whitespace is ignored. Interior whitespace counts toward the minimum length.
   	 *
  	 * @param password The password entered by the user.
  	 * @return True if the password is valid, otherwise false.
  	 * Returns false if the password is null.
 	 *
+	 * @bug Passwords padded with surrounding whitespace passed validation and caused registration to fail (PFM-192).
+	 *
 	 * @author Mohammed Islam
 	 */
 	public static boolean validatePassword(String password) {
-		if (password == null || password.length() < MIN_PASSWORD_LEN) {
+		if (password == null) {
             return false;
         }
 
+		password = password.trim();
+		if (password.length() < MIN_PASSWORD_LEN) {
+			return false;
+		}
+		
         boolean hasLetter = false;
         boolean hasNumber = false;
 
@@ -111,6 +152,7 @@ public final class AccountValidator {
  	 * @param secretAnswer The secret answer entered by the user.
  	 * @return True if the secret answer is valid, otherwise false.
  	 * Returns false if the answer is null.
+	 
 	 * @author Mohammed Islam
 	 */
 	public static boolean validateSecretAnswer(String secretAnswer) {

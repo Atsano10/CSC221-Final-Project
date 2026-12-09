@@ -18,6 +18,7 @@ public record Budget(int year, List<BudgetTransaction> transactions) {
      * Creates a budget and verifies that every transaction belongs to its year.
      *
      * @author Ivan Chukharev
+     * @author Nishat Salsabeel
      */
     public Budget {
         if (year < 1) {
@@ -32,6 +33,9 @@ public record Budget(int year, List<BudgetTransaction> transactions) {
         for (BudgetTransaction transaction : transactions) {
             if (transaction == null) {
                 throw new IllegalArgumentException("Transaction cannot be null.");
+            }
+            if (transaction.date() == null ) {
+             throw new IllegalArgumentException("Transaction date cannot be null.");
             }
             if (transaction.date().getYear() != year) {
                 throw new IllegalArgumentException(

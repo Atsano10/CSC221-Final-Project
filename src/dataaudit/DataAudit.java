@@ -46,12 +46,13 @@ public class DataAudit {
         ArrayList<String> excludedCategories = new ArrayList<>();
         boolean running = true;
         while (running) {
-            System.out.println("\n===== Data Audit Menu =====");
-            System.out.println("1. Choose Excluded Categories");
-            System.out.println("2. Find Duplicates");
-            System.out.println("3. Find Anomalies");
-            System.out.println("4. Exit");
-            System.out.print("\nEnter your choice: ");
+            System.out.println("\n--------------------------------");
+            System.out.println("1 | Choose excluded categories");
+            System.out.println("2 | Find duplicates");
+            System.out.println("3 | Find anomalies");
+            System.out.println("4 | Go back");
+            System.out.println("--------------------------------");
+            System.out.print("Select: ");
 
             String choice = scanner.nextLine().trim();
             switch (choice) {
@@ -79,7 +80,7 @@ public class DataAudit {
 
                 case "4":
                     running = false;
-                    System.out.println("\nExiting Data Audit Menu.\n");
+                    System.out.println("\nReturning to the previous menu.\n");
                     break;
 
                 default:
@@ -276,16 +277,18 @@ public class DataAudit {
 
         while (true) {
             System.out.println("\nEnter a category you want to add or remove:");
+            System.out.println("--------------------------------");
             for (int i = 0; i < categories.length; i++) {
                 String category = categories[i];
                 if (excluded.contains(category)) {
-                    System.out.println((i + 1) + "." + category + " (Excluded)");
+                    System.out.printf("%2d | %s (Excluded)%n", i + 1, category);
                 } else {
-                    System.out.println((i + 1) + "." + category);
+                    System.out.printf("%2d | %s%n", i + 1, category);
                 }
             }
-            System.out.println("0. DONE");
-            System.out.println("Enter your choice: ");
+            System.out.println(" 0 | Done");
+            System.out.println("--------------------------------");
+            System.out.print("Select: ");
             String input = scanner.nextLine().trim();
 
             if (input.equals("0")) {
