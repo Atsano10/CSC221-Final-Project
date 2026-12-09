@@ -108,7 +108,7 @@ public final class BudgetStorage {
      * @throws IOException if the user's budget directory cannot be read
      * @bug Fixed an issue where getAvailableYears() included year 0
      *   when a file named 0000.csv existed in the user's budget directory.
-     *   Only positive budget years are now returned (PFM-169).
+     *   Only years from 1000 to 9999 are now returned (PFM-169).
      * @author Ivan Chukharev
      */
     public static List<Integer> getAvailableYears(String username) throws IOException {
