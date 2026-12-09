@@ -72,6 +72,7 @@ public final class Reports {
      * Monthly + annual totals as comma-separated values.
      * Keeps the existing negative expense totals in the helper;
      * presents their magnitude as a positive spending amount in the CSV.
+	 * Not being used currently in the program.
      * 
      * @param budget The annual budget being analyzed.
      * @return A CSV file styled string that contains the financial summary
@@ -86,6 +87,7 @@ public final class Reports {
     
     /**
      * Creates an income/expense category breakdown in CSV format.
+	 * Not being used currently in the program.
      * 
      * @param budget The budget that is going to be analyzed.
      * @return A CSV file styled string that contains the financial summary
@@ -140,6 +142,7 @@ public final class Reports {
      * Creates a message that indicates that the current reporting
      * operation was cancelled. This method is not used internally in
      * our module but is meant to be used by other modules.
+	 * Not being used currently in the program.
      *
      * @param operation Name of the cancelled operation.
      * @return A cancellation message.
@@ -153,6 +156,7 @@ public final class Reports {
 
     /**
      * Exports monthly/annual and category CSV reports using one calculation.
+	 * Not being used currently in the program.
      * 
      * @param budget The annual budget being analyzed.
      * @param financialFileName The file that contains the monthly/annual CSV reports.
@@ -199,6 +203,7 @@ public final class Reports {
    	 * Generates a report that describes all the validation
    	 * errors and warnings in a budget file. This method is meant to be
    	 * used by other modules.
+	 * Not being used currently in the program.
    	 * 
    	 * If validationErrors is null, the report indicates that 
    	 * validation results are unavailable. If the list is empty,
@@ -884,6 +889,7 @@ public final class Reports {
     /**
      * Formats financial CSV from totals that have already been calculated. 
      * This method is used internally and is not meant to be by other modules.
+	 * Not being used currently in the program.
      * 
      * @param data A record of SummaryData that stores information of a year's
      * 			   budget.
@@ -916,6 +922,7 @@ public final class Reports {
     /**
      * Formats category CSV from category totals that have already been calculated.
      * This is used internally and is not meant to be used by other modules.
+	 * Not being used currently in the program.
      * 
      * @param data A record of SummaryData that stores information of a year's
      * 			   budget.
