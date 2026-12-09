@@ -66,10 +66,11 @@ class MenuController {
 			System.out.println("-------------");
 			System.out.println("1 | Register");
 			System.out.println("2 | Login");
-			System.out.println("3 | Help");
-			System.out.println("4 | Exit");
+			System.out.println("3 | Reset password");
+			System.out.println("4 | Help");
+			System.out.println("5 | Exit");
 			System.out.println("-------------");
-			doMenuAction(getMenuSelection(4));
+			doMenuAction(getMenuSelection(5));
 		} else {
 			System.out.println("-------------------");
 			System.out.println("1 | Budget actions");
@@ -125,8 +126,9 @@ class MenuController {
 			switch (selection) {
 				case 1 -> handleRegister();
 				case 2 -> handleLogin();
-				case 3 -> handleHelp();
-				case 4 -> handleExit();
+				case 3 -> handleChangePassword();
+				case 4 -> handleHelp();
+				case 5 -> handleExit();
 			}
 		} else {
 			switch (selection) {
@@ -187,7 +189,9 @@ class MenuController {
 		    System.out.println("--------------------------------------------------");
 
 			while (true) {
+				System.out.println("-------------------");
 				System.out.println("Choose a username: ");
+				System.out.println("-------------------");
 				username = input.nextLine().trim();
 
 				if (!AccountValidator.validateUserName(username)) {
@@ -206,15 +210,19 @@ class MenuController {
 		    System.out.println("-------------------------------------------------");
 			
 			while (true) {
+				System.out.println("-------------------");
 				System.out.println("Choose a password: ");
+				System.out.println("-------------------");
 				password = input.nextLine();
 
 				if (!AccountValidator.validatePassword(password)) {
 					System.err.println("\nInvalid password. Try again.\n");
 					continue;
 				}
-				
-				System.out.println("\nConfirm your password: ");
+
+				System.out.println("-----------------------");
+				System.out.println("Confirm your password: ");
+				System.out.println("-----------------------");
 				confirmPassword = input.nextLine();
 				
 				if (!password.equals(confirmPassword)) {
@@ -228,7 +236,9 @@ class MenuController {
 		    System.out.println("-------------------------------------------------");
 		
 			while (true) {	
+				System.out.println("------------------------");
 				System.out.println("Pick a secret question: ");
+				System.out.println("------------------------");
 				question = input.nextLine();
 
 				if (!AccountValidator.validateQuestion(question)) {
@@ -242,7 +252,9 @@ class MenuController {
 			System.out.println("-----------------------------------------------");
 			
 			while (true) {
+				System.out.println("-------------------------------------------");
 				System.out.println("Enter the answer for your secret question: ");
+				System.out.println("-------------------------------------------");
 				answer = input.nextLine();
 
 				if (!AccountValidator.validateSecretAnswer(answer)) {
@@ -269,22 +281,25 @@ class MenuController {
 	static void handleHelp() {
 		System.out.println("\n===== HELP MENU =====\n");
 		System.out.println("Personal Finance Manager helps you track and manage your budget.");
-		System.out.println("\nBefore login:");
-		System.out.println("- Register: Create a new account with username, password and secret question.");
-		System.out.println("- Login: Sign into your existing account.");
-		System.out.println("- Help: Show this help information.");
-		System.out.println("- Exit: Close the program.");
+		
+		if (AccountManager.getCurrentUser() == null) {
+			System.out.println("\n- Register: Create a new account with username, password and secret question.");
+			System.out.println("- Login: Sign into your existing account.");
+			System.out.println("- Reset password: Reset the password of an existing account using your username and secret answer.");
+			System.out.println("- Help: Show this help information.");
+			System.out.println("- Exit: Close the program.\n");
+		} else {
+			System.out.println("\n- Budget actions: Upload CSV budget files, generate reports or audits, and delete uploaded budgets.");
+			System.out.println("- Options: Change your password or delete your account.");
+			System.out.println("- Help: Show this help information.");
+			System.out.println("- Logout: Logout of your account.");
+			System.out.println("- Exit: Logout and close the program.");
 
-		System.out.println("\nAfter login:");
-		System.out.println("- Budget actions: Upload CSV budget files, generate reports, audit or delete budget years.");
-		System.out.println("- Options: Change password, delete your account, or logout.");
-		System.out.println("- Help: Show this help information.");
-		System.out.println("- Exit: Logout and close the program.");
-
-		System.out.println("\nCSV file requirement:");
-		System.out.println("- The header must be: Date,Category,Amount");
-		System.out.println("- All transactions in one file must belong to the same year.");
-		System.out.println("\n=====================\n");
+			System.out.println("\nCSV file requirements:");
+			System.out.println("- The header must be: Date,Category,Amount");
+			System.out.println("- All transactions in one file must belong to the same year.");
+			System.out.println("\n=====================\n");
+		}
 	}
 	
   /**
@@ -745,6 +760,7 @@ class MenuController {
    */
 	static void handleChangePassword() {
 		String username = AccountManager.getCurrentUser();
+		String newPassword = "";
 		
 		if (username == null) {
 			System.out.println("----------------");
@@ -757,8 +773,46 @@ class MenuController {
 				return;
 			}
 			
-			System.out.println(AccountManager.getSecurityQuestion());
+			AccountStorage.StoredUser user = AccountStorage.getUserInfo(username);
+			
+			System.out.println(user.question());
 			String answer = input.nextLine();
+			
+			if (!AccountManager.verifySecurity(username, answer)) {
+				System.err.println("\nIncorrect answer for your security question.\n");
+				return;
+			}
+			
+			System.out.println("-------------------------------------------------");
+			System.out.println("Your password must be no less than 8 characters.");
+			System.out.println("Your password must contain one number.");
+			System.out.println("Your password must contain one letter.");
+			System.out.println("-------------------------------------------------");
+			
+			while (true) {
+				System.out.println("-------------------------");
+				System.out.println("Enter your new password: ");
+				System.out.println("-------------------------");
+				newPassword = input.nextLine();
+				
+				if (!AccountValidator.validatePassword(newPassword)) {
+					System.err.println("\nInvalid password. Try again.\n");
+					continue;
+				}
+
+				System.out.println("---------------------------");
+				System.out.println("Confirm your new password: ");
+				System.out.println("---------------------------");
+				String confirmPassword = input.nextLine();
+
+				if (!newPassword.equals(confirmPassword)) {
+					System.err.println("\nYour passwords do not match. Try again.\n");
+					continue;
+				} break;
+			} 
+			AccountManager.changePassWithAns(username, answer, newPassword);
+			System.out.println("\nThe password for user '" + username + "' was successfully updated!\n");
+			return;
 		}
 		
 		System.out.println("\nChoose verification method:");
@@ -779,19 +833,43 @@ class MenuController {
 			}
 			System.out.println(question);
 			credential = input.nextLine();
+			if (!AccountManager.verifySecurity(username, question)) {
+				System.err.println("\nIncorrect answer for your security question.\n");
+				return;
+			}
 		} else {
-			System.out.println("Enter your current password:");
+			System.out.println("-----------------------------");
+			System.out.println("Enter your current password: ");
+			System.out.println("-----------------------------");
 			credential = input.nextLine();
 		}
 
-		System.out.println("Enter your new password:");
-		String newPassword = input.nextLine();
-		System.out.println("Confirm your new password:");
-		String confirmPassword = input.nextLine();
+		System.out.println("-------------------------------------------------");
+		System.out.println("Your password must be no less than 8 characters.");
+		System.out.println("Your password must contain one number.");
+		System.out.println("Your password must contain one letter.");
+		System.out.println("-------------------------------------------------");
+		
+		while (true) {
+			System.out.println("-------------------------");
+			System.out.println("Enter your new password: ");
+			System.out.println("-------------------------");
+			newPassword = input.nextLine();
+			
+			if (!AccountValidator.validatePassword(newPassword)) {
+				System.err.println("Invalid password. Try again.");
+				continue;
+			}
+			
+			System.out.println("---------------------------");
+			System.out.println("Confirm your new password: ");
+			System.out.println("---------------------------");
+			String confirmPassword = input.nextLine();
 
-		if (!newPassword.equals(confirmPassword)) {
-			System.err.println("\nNew password and confirmation do not match. Password change cancelled.\n");
-			return;
+			if (!newPassword.equals(confirmPassword)) {
+				System.err.println("\nYour passwords do not match. Try again.\n");
+				continue;
+			} break;
 		}
 
 		boolean success;
@@ -804,7 +882,7 @@ class MenuController {
 		if (success) {
 			System.out.println("\nPassword for user '" + username + "' updated successfully!\n");
 		} else {
-			System.err.println("\nPassword update failed. Check your credential or new password rules.\n");
+			System.err.println("\nPassword update failed. An unknown error occured.\n");
 		}
 	}
 
