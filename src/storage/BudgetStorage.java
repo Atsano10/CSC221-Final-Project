@@ -173,31 +173,94 @@ public final class BudgetStorage {
      * Deletes all annual budget CSV files belonging to a user
      * while preserving unrelated files and subdirectories.
      *
+     * Budget files are moved to a temporary directory before
+     * permanent deletion. If a move fails, previously moved
+     * files are restored to their original locations.
+     *
      * @param username account username
-     * @return true if all budget files were deleted or none existed
-     * @throws IOException if a budget file cannot be deleted
+     * @return true if all budget files were removed or none existed
+     * @throws IOException if staging or rollback fails
      * @author Ivan Chukharev
      * @author Nusra Zaman
      * @bug 172 Prevents deletion of unrelated files
+     * @bug Fixed partial budget deletion when a file is locked
+     *      or cannot be moved.
      */
     public static boolean deleteAllBudgets(String username) throws IOException {
         Path directory = BudgetFileManager.getFilePath(username, 1).getParent();
-
+    
         if (!Files.exists(directory)) {
             return true;
         }
-
+    
+        List<Path> budgetFiles;
+    
         try (Stream<Path> paths = Files.list(directory)) {
-            List<Path> budgetFiles = paths
+            budgetFiles = paths
                     .filter(Files::isRegularFile)
                     .filter(path -> path.getFileName().toString()
                             .matches("\\d{4}\\.csv"))
+                    .filter(path -> Integer.parseInt(path.getFileName()
+                            .toString().substring(0, 4)) > 0)
+                    .sorted()
                     .toList();
-            
-            for (Path path : budgetFiles) {
-                Files.delete(path);
-            }
         }
+    
+        if (budgetFiles.isEmpty()) {
+            return true;
+        }
+    
+        Path tempDirectory = Files.createTempDirectory(
+                directory.getParent(), "budget-delete-");
+    
+        List<Path> movedFiles = new ArrayList<>();
+    
+        try {
+            // Move all budget files before permanently deleting them.
+            for (Path path : budgetFiles) {
+                Path destination = tempDirectory.resolve(path.getFileName());
+    
+                Files.move(path, destination);
+                movedFiles.add(path);
+            }
+    
+        } catch (IOException e) {
+            // Restore previously moved files if a move fails.
+            for (Path path : movedFiles) {
+                try {
+                    Files.move(
+                            tempDirectory.resolve(path.getFileName()),
+                            path);
+                } catch (IOException rollbackError) {
+                    e.addSuppressed(rollbackError);
+                }
+            }
+    
+            // Remove the temporary directory if rollback was successful.
+            try {
+                Files.deleteIfExists(tempDirectory);
+            } catch (IOException cleanupError) {
+                e.addSuppressed(cleanupError);
+            }
+    
+            throw e;
+        }
+    
+        // Permanently delete files only after all moves succeed.
+        try {
+            for (Path path : movedFiles) {
+                Files.deleteIfExists(
+                        tempDirectory.resolve(path.getFileName()));
+            }
+    
+            Files.deleteIfExists(tempDirectory);
+    
+        } catch (IOException e) {
+            // Budget removal has already been committed.
+            System.err.println("Budget cleanup incomplete: "
+                    + tempDirectory);
+        }
+
         return true;
     }
 }
