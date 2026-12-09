@@ -1,13 +1,4 @@
 package integration;
-/**
-  * Displays the main user menu 
-  * Has the main method of the program
-  * Calls methods from many other classes to ensure the program functions as intended
-  *
-  * @author Bilal Ansar
-  * @author Apostolos Tsano
-  * @author Junyu Chen
-  */
 
 import java.util.Scanner;
 import java.io.BufferedReader;
@@ -457,7 +448,8 @@ class MenuController {
 	 * @bug Uploading a year that already existed did nothing but still said the upload succeeded (PFM-117).
 	 * @bug Upload accepted a row with an extra comma at the end (PFM-185).
 	 * @bug Blank lines at the end of a CSV were reported as bad rows (PFM-187).
-	 * @bug Upload accepted a file whose name was not YYYY.csv or did not match the year of its dates (PFM-186).
+	 * @bug Upload accepted a file whose name was not YYYY.csv or did not match the year of its dates (PFM-186). 
+	 * @bug Upload crashed with AccessDeniedException when the saved budget file was read-only (PFM-181).
      */
 	static void handleReadFile() throws IOException {
 		
