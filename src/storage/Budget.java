@@ -16,13 +16,14 @@ public record Budget(int year, List<BudgetTransaction> transactions) {
 
  /**
      * Creates a budget and verifies that every transaction belongs to its year.
-     *
+     * @bug Fixed an issue where years outside the four-digit range
+     * could be saved but could not be retrieved from storage (PFM-209).
      * @author Ivan Chukharev
      * @author Nishat Salsabeel
      */
     public Budget {
-        if (year < 1) {
-            throw new IllegalArgumentException("Year must be a positive number.");
+        if (year < 1000 || year > 9999) {
+            throw new IllegalArgumentException("Budget year must be between 1000 and 9999.");
         }
         if (transactions == null) {
             throw new IllegalArgumentException("Transaction list cannot be null.");

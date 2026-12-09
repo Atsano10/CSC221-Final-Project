@@ -9,11 +9,15 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Locale;
 
 /**
  * Handles persistent storage of user account credentials.
  * Passwords and security answers must be hashed before being passed here.
- *
+ * @bug Fixed an issue where usernames differing only in letter
+ *    case were treated as separate accounts, allowing users
+ *    to access and delete another user's budget files on
+ *    case-insensitive file systems (PFM-206).
  * @author Ivan Chukharev
  */
 public final class AccountStorage {
@@ -37,7 +41,7 @@ public final class AccountStorage {
      * @param username account username
      * @return true if the account exists; false if it does not or the account
      *         file cannot be read
-     *
+     * @bug Fixed usernames that differ only in letter case being treated as different accounts (PFM-206).
      * @author Ivan Chukharev
      */
     public static boolean findUser(String username) {
@@ -45,7 +49,7 @@ public final class AccountStorage {
             return false;
         }
         try {
-            return readAllUsers().containsKey(username);
+            return readAllUsers().containsKey(normalizeUsername(username));
         } catch (IOException | IllegalArgumentException e) {
             return false;
         }
@@ -56,7 +60,7 @@ public final class AccountStorage {
      * @param username account username
      * @return the user's stored credentials, or null if the user does not exist
      *         or the account file cannot be read
-     *
+     * @bug Fixed usernames that differ only in letter case being treated as different accounts (PFM-206).
      * @author Ivan Chukharev
      */
     public static StoredUser getUserInfo(String username) {
@@ -64,7 +68,7 @@ public final class AccountStorage {
             return null;
         }
         try {
-            return readAllUsers().get(username);
+            return readAllUsers().get(normalizeUsername(username));
         } catch (IOException | IllegalArgumentException e) {
             return null;
         }
@@ -78,7 +82,7 @@ public final class AccountStorage {
      * @param hashedAnswer the user's hashed security answer
      * @return true if the account was saved; false if the username is taken,
      *         an argument is null, or the account file cannot be written
-     *
+     * @bug Fixed usernames that differ only in letter case being treated as different accounts (PFM-206).
      * @author Ivan Chukharev
      */
     public static boolean saveUser(String username, String hashedPassword,
@@ -87,6 +91,9 @@ public final class AccountStorage {
                 || question == null || hashedAnswer == null) {
             return false;
         }
+
+        username = normalizeUsername(username);
+        
         try {
             Map<String, StoredUser> users = readAllUsers();
             if (users.containsKey(username)) {
@@ -107,13 +114,16 @@ public final class AccountStorage {
      * @param hashedPassword the new hashed password
      * @return true if the password was updated; false if the user does not
      *         exist, an argument is null, or the account file cannot be written
-     *
+     * @bug Fixed usernames that differ only in letter case being treated as different accounts (PFM-206).
      * @author van Chukharev
      */
     public static boolean updatePassword(String username, String hashedPassword) {
         if (username == null || username.isBlank() || hashedPassword == null) {
             return false;
         }
+
+        username = normalizeUsername(username);
+        
         try {
             Map<String, StoredUser> users = readAllUsers();
             StoredUser oldUser = users.get(username);
@@ -137,7 +147,7 @@ public final class AccountStorage {
      * @return true if the question and answer were updated; false if the user
      *         does not exist, an argument is null, or the account file cannot
      *         be written
-     *
+     * @bug Fixed usernames that differ only in letter case being treated as different accounts (PFM-206).
      * @author Ivan Chukharev
      */
     public static boolean updateQuestionAndAnswer(String username,
@@ -145,6 +155,9 @@ public final class AccountStorage {
         if (username == null || username.isBlank() || question == null || hashedAnswer == null) {
             return false;
         }
+
+        username = normalizeUsername(username);
+        
         try {
             Map<String, StoredUser> users = readAllUsers();
             StoredUser oldUser = users.get(username);
@@ -166,13 +179,16 @@ public final class AccountStorage {
      * @param username account username
      * @return true if the account was removed; false if the user does not
      *         exist or the account file cannot be written
-     *
+     * @bug Fixed usernames that differ only in letter case being treated as different accounts (PFM-206).
      * @author Ivan Chukharev
      */
     public static boolean deleteUser(String username) {
         if (username == null || username.isBlank()) {
             return false;
         }
+
+        username = normalizeUsername(username);
+        
         try {
             Map<String, StoredUser> users = readAllUsers();
             if (users.remove(username) == null) {
@@ -185,45 +201,86 @@ public final class AccountStorage {
         }
     }
 /**
-     * Reads every account from the account file.
-     *
-     * @return map of usernames to stored credentials; empty if the file does
-     *         not exist yet
-     * @throws IOException if the account file cannot be read,
-     *         contains invalid records, or contains duplicate usernames
-     * @bug Fixed duplicate usernames silently overwriting existing
-     *      account records.
-     *
-     * @author Ivan Chukharev
-     */    
+ * Reads every valid account from the account file.
+ * Malformed records are skipped so that valid accounts
+ * remain accessible.
+ *
+ * @return map of usernames to stored credentials; empty if the file
+ *         does not exist yet
+ * @throws IOException if the account file cannot be read
+ *         or contains duplicate usernames
+ * @bug Fixed duplicate usernames silently overwriting existing
+ *      account records (PFM-170).
+ * @bug Fixed duplicate username detection to ignore letter case (PFM-206).
+ * @bug Fixed an issue where malformed account records prevented
+ *      valid accounts from being loaded (PFM-208).
+ * @author Ivan Chukharev
+ */
+private static Map<String, StoredUser> readAllUsers() throws IOException {
+    Map<String, StoredUser> users = new HashMap<>();
 
-    private static Map<String, StoredUser> readAllUsers() throws IOException {
-        Map<String, StoredUser> users = new HashMap<>();
-        if (!Files.exists(ACCOUNT_FILE)) {
-            return users;
-        }
-
-        for (String line : Files.readAllLines(ACCOUNT_FILE, StandardCharsets.UTF_8)) {
-            if (line.isBlank()) {
-                continue;
-            }
-            String[] fields = line.split("\\t", -1);
-            if (fields.length != 4) {
-                throw new IOException("Invalid account record.");
-            }
-
-            String username = decodeField(fields[0]);
-            String password = decodeField(fields[1]);
-            String question = decodeField(fields[2]);
-            String answer = decodeField(fields[3]);
-            
-            // Reject duplicate usernames.
-            if (users.putIfAbsent(username, new StoredUser(password, question, answer)) != null) {
-                throw new IOException("Duplicate username found in account file: " + username);
-            }
-        }
+    if (!Files.exists(ACCOUNT_FILE)) {
         return users;
     }
+
+    int lineNumber = 0;
+
+    for (String line : Files.readAllLines(
+            ACCOUNT_FILE, StandardCharsets.UTF_8)) {
+
+        lineNumber++;
+
+        if (line.isBlank()) {
+            continue;
+        }
+
+        String[] fields = line.split("\\t", -1);
+
+        // Skip records with an invalid number of fields.
+        if (fields.length != 4) {
+            System.err.println("Skipping invalid account record on line "
+                    + lineNumber + ".");
+            continue;
+        }
+
+        String username;
+        String password;
+        String question;
+        String answer;
+
+        try {
+            username = normalizeUsername(decodeField(fields[0]));
+            password = decodeField(fields[1]);
+            question = decodeField(fields[2]);
+            answer = decodeField(fields[3]);
+
+        } catch (IllegalArgumentException e) {
+            // Skip records containing invalid Base64.
+            System.err.println("Skipping invalid Base64 on line "
+                    + lineNumber + ".");
+            continue;
+        }
+
+        // Skip records containing empty required fields.
+        if (username.isBlank() || password.isBlank()
+                || question.isBlank() || answer.isBlank()) {
+
+            System.err.println("Skipping incomplete account record on line "
+                    + lineNumber + ".");
+            continue;
+        }
+
+        // Reject duplicate usernames regardless of letter case.
+        if (users.putIfAbsent(username,
+                new StoredUser(password, question, answer)) != null) {
+
+            throw new IOException(
+                    "Duplicate username found in account file: " + username);
+        }
+    }
+
+    return users;
+}
  /**
      * Writes every account to the account file, replacing its contents.
      * Writes to a temporary file first so a failed write cannot corrupt the
@@ -263,7 +320,19 @@ public final class AccountStorage {
             Files.deleteIfExists(tempFile);
         }
     }
- /**
+
+    /**
+     * Normalizes usernames for case-insensitive account operations.
+     *
+     * @param username the username to normalize
+     * @return the lowercase username
+     * @author Ivan Chukharev
+     */
+    private static String normalizeUsername(String username) {
+        return username.toLowerCase(Locale.ROOT);
+    }
+    
+    /**
      * Encodes a field as URL-safe Base64 so tabs and line breaks in it cannot
      * break the file format.
      *

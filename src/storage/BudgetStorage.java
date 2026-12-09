@@ -108,12 +108,12 @@ public final class BudgetStorage {
      * @throws IOException if the user's budget directory cannot be read
      * @bug Fixed an issue where getAvailableYears() included year 0
      *   when a file named 0000.csv existed in the user's budget directory.
-     *   Only positive budget years are now returned.
+     *   Only years from 1000 to 9999 are now returned (PFM-169).
      * @author Ivan Chukharev
      */
     public static List<Integer> getAvailableYears(String username) throws IOException {
         // Validate username and get the user's directory through the path helper.
-        Path samplePath = BudgetFileManager.getFilePath(username, 1);
+        Path samplePath = BudgetFileManager.getFilePath(username, 1000);
         Path directory = samplePath.getParent();
 
         if (!Files.isDirectory(directory)) {
@@ -126,7 +126,7 @@ public final class BudgetStorage {
                     .map(path -> path.getFileName().toString())
                     .filter(name -> name.matches("\\d{4}\\.csv"))
                     .map(name -> Integer.parseInt(name.substring(0, 4)))
-                    .filter(year -> year > 0)
+                    .filter(year -> year >= 1000 && year <= 9999)
                     .sorted()
                     .forEach(years::add);
         }
@@ -173,31 +173,94 @@ public final class BudgetStorage {
      * Deletes all annual budget CSV files belonging to a user
      * while preserving unrelated files and subdirectories.
      *
+     * Budget files are moved to a temporary directory before
+     * permanent deletion. If a move fails, previously moved
+     * files are restored to their original locations.
+     *
      * @param username account username
-     * @return true if all budget files were deleted or none existed
-     * @throws IOException if a budget file cannot be deleted
+     * @return true if all budget files were removed or none existed
+     * @throws IOException if staging or rollback fails
      * @author Ivan Chukharev
      * @author Nusra Zaman
-     * @bug 172 Prevents deletion of unrelated files
+     * @bug Prevents deletion of unrelated files (PFM-172).
+     * @bug Fixed partial budget deletion when a file is locked
+     *      or cannot be moved (PFM-207).
      */
     public static boolean deleteAllBudgets(String username) throws IOException {
-        Path directory = BudgetFileManager.getFilePath(username, 1).getParent();
-
+        Path directory = BudgetFileManager.getFilePath(username, 1000).getParent();
+    
         if (!Files.exists(directory)) {
             return true;
         }
-
+    
+        List<Path> budgetFiles;
+    
         try (Stream<Path> paths = Files.list(directory)) {
-            List<Path> budgetFiles = paths
+            budgetFiles = paths
                     .filter(Files::isRegularFile)
                     .filter(path -> path.getFileName().toString()
-                            .matches("\\d{4}\\.csv"))
+                    .matches("\\d{4}\\.csv"))
+                    .filter(path -> Integer.parseInt(path.getFileName()
+                    .toString().substring(0, 4)) >= 1000)
+                    .sorted()
                     .toList();
-            
-            for (Path path : budgetFiles) {
-                Files.delete(path);
-            }
         }
+    
+        if (budgetFiles.isEmpty()) {
+            return true;
+        }
+    
+        Path tempDirectory = Files.createTempDirectory(
+                directory.getParent(), "budget-delete-");
+    
+        List<Path> movedFiles = new ArrayList<>();
+    
+        try {
+            // Move all budget files before permanently deleting them.
+            for (Path path : budgetFiles) {
+                Path destination = tempDirectory.resolve(path.getFileName());
+    
+                Files.move(path, destination);
+                movedFiles.add(path);
+            }
+    
+        } catch (IOException e) {
+            // Restore previously moved files if a move fails.
+            for (Path path : movedFiles) {
+                try {
+                    Files.move(
+                            tempDirectory.resolve(path.getFileName()),
+                            path);
+                } catch (IOException rollbackError) {
+                    e.addSuppressed(rollbackError);
+                }
+            }
+    
+            // Remove the temporary directory if rollback was successful.
+            try {
+                Files.deleteIfExists(tempDirectory);
+            } catch (IOException cleanupError) {
+                e.addSuppressed(cleanupError);
+            }
+    
+            throw e;
+        }
+    
+        // Permanently delete files only after all moves succeed.
+        try {
+            for (Path path : movedFiles) {
+                Files.deleteIfExists(
+                        tempDirectory.resolve(path.getFileName()));
+            }
+    
+            Files.deleteIfExists(tempDirectory);
+    
+        } catch (IOException e) {
+            // Budget removal has already been committed.
+            System.err.println("Budget cleanup incomplete: "
+                    + tempDirectory);
+        }
+
         return true;
     }
 }

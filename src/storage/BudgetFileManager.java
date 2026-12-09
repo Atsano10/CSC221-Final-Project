@@ -43,12 +43,20 @@ public final class BudgetFileManager {
      * @param username account username
      * @param year budget year
      * @return path such as data/budgets/username/2026.csv
+     * @bug Fixed username case collisions that allowed different
+     *      accounts to access the same budget directory (PFM-206).
+     * @bug Fixed years outside 1000 to 9999 producing a budget
+     *      file that could not be loaded (PFM-209).
      * @author  Ivan Chukharev
      */
     public static Path getFilePath(String username, int year) {
         validateUsername(username);
-        if (year < 1) {
-            throw new IllegalArgumentException("Year must be positive.");
+
+        username = username.toLowerCase(Locale.ROOT);
+        
+        if (year < 1000 || year > 9999) {
+            throw new IllegalArgumentException(
+                    "Budget year must be between 1000 and 9999.");
         }
 
         Path root = Path.of("data", "budgets").toAbsolutePath().normalize();
