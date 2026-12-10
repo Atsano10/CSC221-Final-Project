@@ -668,9 +668,6 @@ class MenuController {
 	* @author Bilal Ansar
 	*/
 	static void handleAudit() {
-		System.out.println(("-").repeat(58));
-		System.out.println("For which budget would you like to generate an audit for?");
-		System.out.println(("-").repeat(58));
 		
 		int targetYear = selectBudgetYear(); // Now lists the users budgets so they can directly pick one.
 		if (targetYear == -1){ // This is for when no year is picked.
@@ -700,9 +697,6 @@ class MenuController {
 	* @author Apostolos Tsano
     */
 	static void handleLoadYear() {
-		System.out.println(("-").repeat(58));
-		System.out.println("For which budget would you like to generate a report for?");
-		System.out.println(("-").repeat(58));
 		// Picks from guranteed years.
 		int targetYear = selectBudgetYear(); 
 		if (targetYear == -1) {
